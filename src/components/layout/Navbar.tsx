@@ -13,9 +13,9 @@ export function Navbar() {
   const [sectionTheme, setSectionTheme] = useState<{
     pathname: string;
     theme: "light" | "dark";
-  }>({ pathname: "", theme: "light" });
+  }>({ pathname: "", theme: "dark" });
   const menuOpen = menuState.pathname === pathname && menuState.open;
-  const theme = sectionTheme.pathname === pathname ? sectionTheme.theme : "light";
+  const theme = sectionTheme.pathname === pathname ? sectionTheme.theme : "dark";
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeMenu = useCallback(() => {
     setMenuState({ pathname, open: false });
@@ -27,8 +27,9 @@ export function Navbar() {
     );
     if (themedSections.length === 0 || !("IntersectionObserver" in window)) return;
 
+    const nav = document.querySelector<HTMLElement>(".site-nav");
+    const navLine = nav?.getBoundingClientRect().bottom ?? 0;
     const updateTheme = () => {
-      const navLine = 96;
       const activeSection = themedSections
         .filter((section) => {
           const bounds = section.getBoundingClientRect();
@@ -40,12 +41,12 @@ export function Navbar() {
 
       setSectionTheme({
         pathname,
-        theme: activeSection?.dataset.navbarTheme === "dark" ? "dark" : "light",
+        theme: activeSection?.dataset.navbarTheme === "light" ? "light" : "dark",
       });
     };
 
     const observer = new IntersectionObserver(updateTheme, {
-      rootMargin: "-88px 0px -70% 0px",
+      rootMargin: `-${navLine}px 0px -70% 0px`,
       threshold: 0,
     });
     themedSections.forEach((section) => observer.observe(section));
@@ -56,7 +57,7 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`site-nav${theme === "dark" ? " site-nav--dark" : ""}`}
+        className={`site-nav${theme === "light" ? " site-nav--light" : ""}`}
         data-menu-background
       >
         <nav aria-label="Primary navigation" className="site-nav__inner">
