@@ -9,15 +9,15 @@ type SiteImageProps = Omit<ImageProps, "alt" | "height" | "src" | "width"> & {
 
 export function SiteImage({ alt, decorative = false, name, ...props }: SiteImageProps) {
   const image = IMAGE_MANIFEST[name];
+  const dimensions = props.fill ? {} : { height: image.height, width: image.width };
 
   return (
     <Image
       {...props}
+      {...dimensions}
       alt={decorative ? "" : (alt ?? image.alt)}
       aria-hidden={decorative || undefined}
-      height={image.height}
       src={image.src}
-      width={image.width}
     />
   );
 }
