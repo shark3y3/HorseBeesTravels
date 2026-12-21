@@ -2,9 +2,9 @@
 
 ## Summary
 
-An enquiry-first travel website. The current delivery includes the shared navigation, accessible menu, footer, scroll and route transitions, design tokens, and the Phase 3 homepage narrative: Hero, About, and Stats. The temporary Supabase check was removed from the homepage. There are no forms, payments, public accounts, or admin UI in this phase.
+An enquiry-first travel website. The current delivery includes the shared navigation, accessible menu, footer, scroll and route transitions, design tokens, and the completed editorial homepage: Hero, About, Stats, Services Intro, Pinned Services, Global Presence, and News. The temporary Supabase check was removed from the homepage. There are no forms, payments, public accounts, or admin UI in this phase.
 
-**Current status: Phase 3 done.**
+**Current status: Phase 4 done.**
 
 ## Enquiry-first rules
 
@@ -28,6 +28,7 @@ An enquiry-first travel website. The current delivery includes the shared naviga
 | GSAP                 | 3.15.1                                                  |
 | Lenis                | 1.3.32                                                  |
 | Framer Motion        | 15.0.3                                                  |
+| Sharp                | 0.35.6                                                   |
 | Zod                  | 4.6.7                                                   |
 | Supabase JS          | 2.120.1                                                 |
 | Supabase SSR         | 0.12.7                                                  |
@@ -43,9 +44,10 @@ src/
   app/                      App Router routes, root layout, styles, template
   components/
     layout/                 Navbar, MenuOverlay, Footer, PageTransition, scrolling
-    sections/               Hero, About, Stats and their small client animators
+    sections/               Homepage sections, the lazy globe, and small client animators
     ui/                     Button, IconButton, Input, Textarea, Checkbox, Select
   lib/
+    data/                   Typed placeholder services, offices, globe countries, and news
     motion/                 Reduced-motion, GSAP context, text splitting, motion tokens
     supabase/               Browser/server clients, types, session refresh
     constants.ts            Brand name and main navigation
@@ -53,10 +55,14 @@ src/
     utils.ts                Shared class-name helper
     validators.ts           Shared Zod validators
   proxy.ts                  Next.js 16 session-refresh proxy
+scripts/
+  optimize-images.mjs       Resize gitignored source images and encode WebP
+  check-images.mjs          Check manifest assets and compare original/WebP sizes
 supabase/
   migrations/               Database migrations
 public/
-  images/                   Photography referenced by the image manifest
+  images/                   WebP photography referenced by the image manifest
+assets-original/             Local source images; ignored by Git
 ```
 
 Routes: `/`, `/about`, `/services`, `/news`, `/plan-your-trip`, `/thank-you`, and `/admin`. The root `not-found.tsx` provides the framework's 404 page.
@@ -64,14 +70,24 @@ The App Router's `src/app/template.tsx` delegates its route transition to `src/c
 
 ## Homepage content
 
-The homepage is assembled in `src/app/page.tsx` from server-rendered `Hero`, `About`, and `Stats` sections. Browser-only animation is kept in small client components; the sections themselves remain server components.
+The homepage order in `src/app/page.tsx` is Hero, About, Stats, Services Intro, Pinned Services, Global Presence, and News. The Footer is rendered by the shared root layout after page content, so it appears on every route. Browser-only animation is kept in client components; content sections remain server components where possible.
 
 - Replace the temporary brand in `src/lib/constants.ts` (`BRAND_NAME`). The navbar, hero, and About label read it from this constant.
 - Edit the Hero eyebrow, tagline, and supporting copy in `src/components/sections/Hero.tsx`. `HeroMedia` accepts an optional video source; no hero video is currently supplied.
 - Edit the About statement, caption, and `highlights` list in `src/components/sections/About.tsx`. Highlight entries are matched case-insensitively after trailing punctuation is removed.
 - Replace the illustrative numbers and labels in the typed `stats` array in `src/components/sections/Stats.tsx`; remove the placeholder note only after figures are approved.
-- Use `SiteImage` and the names in `src/lib/images.ts` for local photography. When replacing an image, update its manifest dimensions and alternative text; keep the existing manifest name if the component still uses it.
-- The fixed navbar theme is declared per section through `NavbarThemeSection` (`light` or `dark`). Motion values, including the reduced mobile About parallax, are CSS custom properties in `src/app/globals.css`.
+- Edit the four service records (`slug`, `title`, `description`, and image key) in `src/lib/data/services.ts`. Their slugs are passed as the `service` query parameter on the Plan Your Trip links.
+- Edit office cards in `src/lib/data/offices.ts`. Add highlighted destinations to `globeCountries` in the same file using world-atlas country IDs. If the 110m topology omits a small country, add a `point` as `[longitude, latitude]`; Singapore is the current point fallback.
+- Edit the placeholder news records in `src/lib/data/news.ts`. They use `id`, `slug`, `title`, `category`, ISO date, and `excerpt`; list links currently go to `/news`.
+- Footer email, phone numbers, social links, and credit are in `SITE_CONTACT` in `src/lib/constants.ts`.
+- Use `SiteImage` and the names in `src/lib/images.ts` for local photography. Update manifest dimensions and alternative text when replacing an image; keep the existing manifest key if a component still uses it.
+- The fixed navbar theme is declared per section through `NavbarThemeSection` (`light` or `dark`). Motion values, including the reduced mobile About parallax, are CSS custom properties in `src/app/globals.css`. Service panels pin only above 900px when reduced motion is off; at narrower widths they become stacked panels. GSAP section animations are disabled at widths up to 700px.
+
+## Image optimization
+
+- Keep source photographs in the Git-ignored `assets-original/` folder. `npm run optimize:images` creates same-basename WebP files in `public/images`, limits image width to 2400px, lowers quality as needed toward 400 KiB, and reports before/after sizes. It never removes originals.
+- `npm run check:images` validates manifest image availability, prefers a matching WebP when present, and reports original-to-WebP sizes.
+- The committed WebP files are already referenced by `src/lib/images.ts`; the original JPEGs remain unchanged in `public/images`. When adding a new image, use a matching base filename and update the central manifest.
 
 ## Design and token rules
 
@@ -116,6 +132,11 @@ The temporary home-page Supabase connection check was deleted when the homepage 
 - Homepage copy and all three stat values remain illustrative placeholders pending approved brand language and verified business figures.
 - The available `statsBg` photograph shows an airplane wing above sunset clouds rather than a blue-sky-only image; it is currently darkened for white-text contrast.
 - No hero video asset is present, so the optional video slot is unused.
+- Services, offices, globe destinations, news records, and footer contact details are typed placeholders pending approved production content and Supabase integration.
+- The globe uses the bundled 110m world-atlas topology for a lighter client payload. Singapore is shown and focusable with its data-driven point because that resolution omits its country geometry.
+- At widths up to 900px the service panels use a stacked, lightweight reveal instead of a scroll pin; reduced-motion users always get static stacked panels. GSAP section animations do not initialize at widths up to 700px. This is the tested compact-screen fallback for smoother scrolling.
+- The latest throttled Lighthouse runs measured mobile performance 68, accessibility 0.96, LCP 1.8s, TBT 3.16s, CLS 0; desktop performance 88, accessibility 0.96, LCP 1.1s, TBT 250ms, CLS 0. Lighthouse identified the mobile “Plan Your Trip” navbar label as its LCP candidate and the desktop hero wordmark as its candidate. Mobile TBT remains a pre-launch optimization item despite the smooth globe and stacked services in browser checks.
+- WebP variants were generated from local copies of the current JPEGs; all source JPEGs are retained. New originals should be placed in `assets-original/` before running the optimizer.
 
 ## Phases 0–9
 
@@ -124,14 +145,14 @@ The temporary home-page Supabase connection check was deleted when the homepage 
 | 0     | Scope and enquiry-first product rules                               | Done     |
 | 1     | Next.js foundation, tooling, and versioned docs                     | Done     |
 | 2     | Editorial shell, navigation, tokens, Supabase foundation            | **Done** |
-| 3     | Homepage editorial sections and scroll narrative                    | **Done** |
-| 4     | About and services content                                          | Planned  |
-| 5     | News content and detail pages                                       | Planned  |
-| 6     | Plan-your-trip enquiry flow and thank-you experience                | Planned  |
+| 3     | Hero, About, and Stats homepage narrative                            | **Done** |
+| 4     | Homepage services, global presence, news, footer, and motion QA      | **Done** |
+| 5     | Supabase-backed editorial content and News detail pages              | Planned  |
+| 6     | Plan-your-trip enquiry flow and thank-you experience                 | Planned  |
 | 7     | Server-side lead storage, validation, and operational notifications | Planned  |
 | 8     | Admin/CMS decisions, SEO, and content handoff                       | Planned  |
 | 9     | Responsive/accessibility/performance QA and deployment              | Planned  |
 
-### Exact next step: Phase 4
+### Exact next step: Phase 5
 
-Replace the `/about` and `/services` placeholder pages with approved content, using the existing Phase 3 visual language and manifest-backed photography. Confirm the final brand, homepage copy, and placeholder statistics with the client before launch.
+Define and verify the Supabase read model and row-level security for services, offices/destinations, and news; replace the matching typed placeholder arrays with server-side reads without rewriting the current sections; then add `/news/[slug]` pages and connect the news links. Keep the enquiry form out of scope until Phase 6.
