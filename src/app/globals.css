@@ -1033,7 +1033,7 @@
 .services-panels {
   position: relative;
   z-index: 0;
-  height: 100svh;
+  min-height: 100svh;
   background: var(--indigo);
   color: var(--cream);
 }
@@ -1350,6 +1350,13 @@
   stroke: var(--cream);
 }
 
+.global-presence__globe-country-marker {
+  fill: var(--indigo);
+  stroke: var(--cream);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
 .news-section {
   position: relative;
   isolation: isolate;
@@ -1528,12 +1535,10 @@
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 

@@ -15,6 +15,7 @@ import {
 
 type SmoothScrollControls = {
   setPaused: (paused: boolean) => void;
+  scrollTo: (position: number) => void;
   scrollToTop: () => void;
 };
 
@@ -81,8 +82,17 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const scrollTo = useCallback((position: number) => {
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(position, { force: true, immediate: true });
+    } else {
+      window.scrollTo(0, position);
+    }
+  }, []);
+
   return (
-    <SmoothScrollContext.Provider value={{ setPaused, scrollToTop }}>
+    <SmoothScrollContext.Provider value={{ setPaused, scrollTo, scrollToTop }}>
       {children}
     </SmoothScrollContext.Provider>
   );

@@ -8,17 +8,25 @@ export function ScrollTriggerRefresh() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const images = Array.from(document.querySelectorAll("img"));
-    const refresh = () => ScrollTrigger.refresh();
+    let disposed = false;
+    const refresh = () => {
+      if (!disposed) ScrollTrigger.refresh();
+    };
 
     images.forEach((image) => {
-      if (image.complete) {
-        refresh();
-      } else {
-        image.addEventListener("load", refresh);
-      }
+      image.addEventListener("load", refresh);
+      image.addEventListener("error", refresh);
     });
+    refresh();
+    void document.fonts.ready.then(refresh);
 
-    return () => images.forEach((image) => image.removeEventListener("load", refresh));
+    return () => {
+      disposed = true;
+      images.forEach((image) => {
+        image.removeEventListener("load", refresh);
+        image.removeEventListener("error", refresh);
+      });
+    };
   }, []);
 
   return null;

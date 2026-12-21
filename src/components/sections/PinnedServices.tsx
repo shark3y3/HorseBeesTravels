@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import { SiteImage } from "@/components/ui/SiteImage";
+import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
 import { services } from "@/lib/data/services";
 import { readMotionNumber } from "@/lib/motion/tokens";
 import { useGsap } from "@/lib/motion/useGsap";
@@ -18,6 +19,7 @@ export function PinnedServices() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const reducedMotion = useReducedMotion();
+  const { scrollTo } = useSmoothScroll();
 
   const animateServices = useCallback(() => {
     const stage = stageRef.current;
@@ -64,16 +66,20 @@ export function PinnedServices() {
     });
 
     panels.forEach((panel, index) => {
-      timeline.fromTo(
-        panel,
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          duration: readMotionNumber("--motion-service-panel-transition-seconds"),
-          ease: "power2.out",
-        },
-        index,
-      );
+      if (index === 0) {
+        timeline.set(panel, { autoAlpha: 1 }, 0);
+      } else {
+        timeline.fromTo(
+          panel,
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: readMotionNumber("--motion-service-panel-transition-seconds"),
+            ease: "power2.out",
+          },
+          index,
+        );
+      }
 
       if (index > 0) {
         timeline.to(
@@ -132,8 +138,9 @@ export function PinnedServices() {
     const trigger = triggerRef.current;
     if (!trigger) return;
 
-    const position = trigger.start + (trigger.end - trigger.start) * (index / services.length);
-    trigger.scroll(position);
+    const panelProgress = (index + 0.5) / services.length;
+    const position = trigger.start + (trigger.end - trigger.start) * panelProgress;
+    scrollTo(position);
     ScrollTrigger.update();
   };
 

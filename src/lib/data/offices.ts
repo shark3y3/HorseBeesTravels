@@ -7,6 +7,12 @@ export type Office = {
   email: string;
 };
 
+export type GlobeCountry = {
+  id: string;
+  name: string;
+  point?: readonly [number, number];
+};
+
 export const offices = [
   {
     name: "India Office",
@@ -42,15 +48,15 @@ export const offices = [
   },
 ] as const satisfies readonly Office[];
 
-export const globeCountries = [
+export const globeCountries: readonly GlobeCountry[] = [
   { id: "356", name: "India" },
   { id: "826", name: "United Kingdom" },
   { id: "840", name: "United States" },
-  { id: "702", name: "Singapore" },
+  { id: "702", name: "Singapore", point: [103.8198, 1.3521] },
   { id: "784", name: "United Arab Emirates" },
   { id: "250", name: "France" },
   { id: "380", name: "Italy" },
   { id: "392", name: "Japan" },
   { id: "764", name: "Thailand" },
   { id: "036", name: "Australia" },
-] as const;
+];

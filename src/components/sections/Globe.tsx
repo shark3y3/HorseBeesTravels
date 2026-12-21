@@ -89,9 +89,15 @@ export default function Globe({ focusCountryId, reducedMotion }: GlobeProps) {
       id: String(country.id ?? ""),
       d: path(country) ?? "",
     }));
+    const countryIds = new Set(countries.map(({ id }) => id));
+    const markers = globeCountries.flatMap((country) => {
+      if (!country.point || countryIds.has(country.id)) return [];
+      const coordinates = projection([country.point[0], country.point[1]]);
+      return coordinates ? [{ id: country.id, x: coordinates[0], y: coordinates[1] }] : [];
+    });
     const graticulePath = path(geoGraticule10()) ?? "";
 
-    return { countries, graticulePath };
+    return { countries, graticulePath, markers };
   }, [rotation]);
 
   useEffect(() => {
@@ -120,6 +126,7 @@ export default function Globe({ focusCountryId, reducedMotion }: GlobeProps) {
         animationFrame = window.requestAnimationFrame(tick);
         if (
           document.hidden ||
+          focusCountryId !== null ||
           !isVisibleRef.current ||
           isHoveredRef.current ||
           dragStartRef.current ||
@@ -143,16 +150,24 @@ export default function Globe({ focusCountryId, reducedMotion }: GlobeProps) {
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [reducedMotion]);
+  }, [focusCountryId, reducedMotion]);
 
   useEffect(() => {
     if (!focusCountryId) return;
     const country = countryCollection.features.find(
       (featureItem) => String(featureItem.id ?? "") === focusCountryId,
     );
-    if (!country) return;
+    const fallbackPoint = globeCountries.find(({ id }) => id === focusCountryId)?.point;
+    let center: [number, number];
+    if (country) {
+      center = geoCentroid(country);
+    } else if (fallbackPoint) {
+      center = [fallbackPoint[0], fallbackPoint[1]];
+    } else {
+      return;
+    }
 
-    const [longitude, latitude] = geoCentroid(country);
+    const [longitude, latitude] = center;
     const nextRotation: [number, number, number] = [-longitude, -latitude, 0];
     const frame = window.requestAnimationFrame(() => {
       rotationRef.current = nextRotation;
@@ -218,6 +233,15 @@ export default function Globe({ focusCountryId, reducedMotion }: GlobeProps) {
           }
           d={d}
           key={id}
+        />
+      ))}
+      {mapPaths.markers.map(({ id, x, y }) => (
+        <circle
+          className="global-presence__globe-country-marker"
+          cx={x}
+          cy={y}
+          key={id}
+          r="4"
         />
       ))}
       <title>Offices and destinations around the world</title>

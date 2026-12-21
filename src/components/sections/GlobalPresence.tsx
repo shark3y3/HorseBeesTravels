@@ -53,19 +53,26 @@ export function GlobalPresence() {
             A world of possibility, <span>within reach.</span>
           </h2>
         </header>
-        <div aria-label="Our offices" className="global-presence__offices">
+        <div aria-label="Our offices" className="global-presence__offices" role="group">
           {offices.map((office) => (
             <article
               className="global-presence__office"
               key={office.countryId}
               onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
+                if (
+                  !event.currentTarget.contains(event.relatedTarget) &&
+                  !event.currentTarget.matches(":hover")
+                ) {
                   setFocusedCountry(null);
                 }
               }}
               onFocus={() => setFocusedCountry(office.countryId)}
               onMouseEnter={() => setFocusedCountry(office.countryId)}
-              onMouseLeave={() => setFocusedCountry(null)}
+              onMouseLeave={(event) => {
+                if (!event.currentTarget.matches(":focus-within")) {
+                  setFocusedCountry(null);
+                }
+              }}
             >
               <p className="global-presence__country">{office.country}</p>
               <h3>{office.city}</h3>

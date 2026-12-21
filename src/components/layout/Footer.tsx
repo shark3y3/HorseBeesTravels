@@ -45,7 +45,7 @@ export function Footer() {
         </div>
       </div>
       <div className="site-footer__bottom">
-        <span>© {new Date().getFullYear()} {SITE_NAME}</span>
+        <span>© {SITE_NAME}</span>
         <span>{SITE_CONTACT.credit}</span>
       </div>
     </footer>
