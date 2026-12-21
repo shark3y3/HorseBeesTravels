@@ -15,19 +15,19 @@ export const IMAGE_MANIFEST = {
     src: "/images/about-2.jpg",
     width: 3579,
     height: 2013,
-    alt: "Warm evening clouds across the horizon",
+    alt: "Travellers waiting in a bright airport terminal",
   },
   about3: {
     src: "/images/about-3.jpg",
     width: 2958,
     height: 3944,
-    alt: "A soft cloudscape in afternoon light",
+    alt: "An airplane wing above clouds at sunset",
   },
   statsBg: {
     src: "/images/stats-bg.jpg",
     width: 6000,
     height: 4000,
-    alt: "Open sky and clouds in soft daylight",
+    alt: "An airplane wing above sunset clouds",
   },
   footerBg: {
     src: "/images/footer-bg.jpg",
