@@ -2,9 +2,9 @@
 
 ## Summary
 
-An enquiry-first travel website. The current delivery is a polished, deployable shell: shared navigation, accessible menu, footer, scroll and route transitions, design tokens, placeholder routes, and a temporary Supabase connection check. There are no homepage content sections, forms, payments, public accounts, or admin UI in this phase.
+An enquiry-first travel website. The current delivery includes the shared navigation, accessible menu, footer, scroll and route transitions, design tokens, and the Phase 3 homepage narrative: Hero, About, and Stats. The temporary Supabase check was removed from the homepage. There are no forms, payments, public accounts, or admin UI in this phase.
 
-**Current status: Phase 2 done.**
+**Current status: Phase 3 done.**
 
 ## Enquiry-first rules
 
@@ -43,22 +43,35 @@ src/
   app/                      App Router routes, root layout, styles, template
   components/
     layout/                 Navbar, MenuOverlay, Footer, PageTransition, scrolling
-    sections/               Reserved for future homepage sections
+    sections/               Hero, About, Stats and their small client animators
     ui/                     Button, IconButton, Input, Textarea, Checkbox, Select
   lib/
+    motion/                 Reduced-motion, GSAP context, text splitting, motion tokens
     supabase/               Browser/server clients, types, session refresh
-    constants.ts            Site name and main navigation
+    constants.ts            Brand name and main navigation
+    images.ts               Central image manifest used by SiteImage
     utils.ts                Shared class-name helper
     validators.ts           Shared Zod validators
   proxy.ts                  Next.js 16 session-refresh proxy
 supabase/
   migrations/               Database migrations
 public/
-  images/                   Client photography will be added here
+  images/                   Photography referenced by the image manifest
 ```
 
 Routes: `/`, `/about`, `/services`, `/news`, `/plan-your-trip`, `/thank-you`, and `/admin`. The root `not-found.tsx` provides the framework's 404 page.
 The App Router's `src/app/template.tsx` delegates its route transition to `src/components/layout/PageTransition.tsx`.
+
+## Homepage content
+
+The homepage is assembled in `src/app/page.tsx` from server-rendered `Hero`, `About`, and `Stats` sections. Browser-only animation is kept in small client components; the sections themselves remain server components.
+
+- Replace the temporary brand in `src/lib/constants.ts` (`BRAND_NAME`). The navbar, hero, and About label read it from this constant.
+- Edit the Hero eyebrow, tagline, and supporting copy in `src/components/sections/Hero.tsx`. `HeroMedia` accepts an optional video source; no hero video is currently supplied.
+- Edit the About statement, caption, and `highlights` list in `src/components/sections/About.tsx`. Highlight entries are matched case-insensitively after trailing punctuation is removed.
+- Replace the illustrative numbers and labels in the typed `stats` array in `src/components/sections/Stats.tsx`; remove the placeholder note only after figures are approved.
+- Use `SiteImage` and the names in `src/lib/images.ts` for local photography. When replacing an image, update its manifest dimensions and alternative text; keep the existing manifest name if the component still uses it.
+- The fixed navbar theme is declared per section through `NavbarThemeSection` (`light` or `dark`). Motion values, including the reduced mobile About parallax, are CSS custom properties in `src/app/globals.css`.
 
 ## Design and token rules
 
@@ -89,7 +102,7 @@ Copy `.env.example` to `.env.local`; the latter is ignored by Git.
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`          | International WhatsApp number, digits or `+` prefix |
 | `NEXT_PUBLIC_SITE_URL`                 | Canonical site URL                                  |
 
-The home-page connection check shows the connected state only after the environment is filled and the migration is applied. No live Supabase credentials were supplied during this setup, so a live connection could not be verified yet.
+The temporary home-page Supabase connection check was deleted when the homepage sections were assembled. Supabase setup remains documented here for future server-side features; no live connection is required to render the homepage.
 
 ## Assumptions
 
@@ -99,7 +112,10 @@ The home-page connection check shows the connected state only after the environm
 - The foundation migration seeds a reserved example phone number and `hello@example.com`; these are not client contact details.
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` is not present until the client supplies it, so the floating action remains hidden until configured.
 - The project lives under OneDrive. File sync can contend with `node_modules`, build output, and Git; move the repository outside OneDrive if installs or builds become unreliable.
-- The requested live Supabase check cannot report success until valid environment values are added and the migration is applied to that project.
+- Live Supabase connectivity remains unverified because no project credentials were supplied; it is not checked by the homepage.
+- Homepage copy and all three stat values remain illustrative placeholders pending approved brand language and verified business figures.
+- The available `statsBg` photograph shows an airplane wing above sunset clouds rather than a blue-sky-only image; it is currently darkened for white-text contrast.
+- No hero video asset is present, so the optional video slot is unused.
 
 ## Phases 0–9
 
@@ -108,7 +124,7 @@ The home-page connection check shows the connected state only after the environm
 | 0     | Scope and enquiry-first product rules                               | Done     |
 | 1     | Next.js foundation, tooling, and versioned docs                     | Done     |
 | 2     | Editorial shell, navigation, tokens, Supabase foundation            | **Done** |
-| 3     | Homepage editorial sections and scroll narrative                    | Next     |
+| 3     | Homepage editorial sections and scroll narrative                    | **Done** |
 | 4     | About and services content                                          | Planned  |
 | 5     | News content and detail pages                                       | Planned  |
 | 6     | Plan-your-trip enquiry flow and thank-you experience                | Planned  |
@@ -116,6 +132,6 @@ The home-page connection check shows the connected state only after the environm
 | 8     | Admin/CMS decisions, SEO, and content handoff                       | Planned  |
 | 9     | Responsive/accessibility/performance QA and deployment              | Planned  |
 
-### Exact next step: Phase 3
+### Exact next step: Phase 4
 
-Build the homepage's editorial hero and first scroll-driven story sections in `src/components/sections/`, using client-supplied photography and approved brand direction. Keep it enquiry-focused, provide a clear path to `/plan-your-trip`, and use `data-navbar-theme="dark"` on any section that needs the inverse header treatment.
+Replace the `/about` and `/services` placeholder pages with approved content, using the existing Phase 3 visual language and manifest-backed photography. Confirm the final brand, homepage copy, and placeholder statistics with the client before launch.
