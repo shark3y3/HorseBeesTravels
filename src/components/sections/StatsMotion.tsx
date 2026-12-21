@@ -17,7 +17,22 @@ export function StatsMotion({ children }: { children: ReactNode }) {
     if (!scope || !section) return;
 
     gsap.registerPlugin(ScrollTrigger);
+    const formatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+    const counters = Array.from(scope.querySelectorAll<HTMLElement>("[data-stat-counter]")).map(
+      (element) => {
+        const value = Number(element.dataset.statValue);
+        if (!Number.isFinite(value) || value < 0) {
+          throw new Error("Every stats counter needs a non-negative numeric data-stat-value.");
+        }
+
+        return { element, value };
+      },
+    );
+
     if (reducedMotion) {
+      counters.forEach(({ element, value }) => {
+        element.textContent = formatter.format(value);
+      });
       gsap.fromTo(
         scope,
         { autoAlpha: 0 },
@@ -61,14 +76,7 @@ export function StatsMotion({ children }: { children: ReactNode }) {
       );
     }
 
-    const formatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
-    const counters = Array.from(scope.querySelectorAll<HTMLElement>("[data-stat-counter]"));
-    counters.forEach((element) => {
-      const value = Number(element.dataset.statValue);
-      if (!Number.isFinite(value) || value < 0) {
-        throw new Error("Every stats counter needs a non-negative numeric data-stat-value.");
-      }
-
+    counters.forEach(({ element, value }) => {
       const progress = { value: 0 };
       gsap.to(progress, {
         value,

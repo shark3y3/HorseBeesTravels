@@ -954,6 +954,12 @@
 }
 
 @media (max-width: 700px) {
+  :root {
+    --motion-about-parallax-slow: -0.035;
+    --motion-about-parallax-medium: 0.04;
+    --motion-about-parallax-fast: -0.065;
+  }
+
   .about {
     padding-block: var(--space-section);
   }
@@ -989,7 +995,7 @@
   }
 
   .about__photo--one {
-    aspect-ratio: 1;
+    aspect-ratio: 1.4;
   }
 
   .about__photo--two {
