@@ -1,4 +1,4 @@
-export const BRAND_NAME = "Field Notes Travel";
+export const BRAND_NAME = "HorseBees";
 export const SITE_NAME = BRAND_NAME;
 
 export const NAVIGATION_ITEMS = [

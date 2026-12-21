@@ -1,12 +1,12 @@
-# Field Notes Travel
+# HorseBees
 
-An enquiry-first travel website shell built with Next.js. This phase contains the shared layout and navigation, design tokens, placeholder routes, and Supabase connection check; homepage editorial sections are intentionally not included yet.
+An enquiry-first travel website built with Next.js. The homepage includes the Hero, About, and Stats sections alongside shared navigation, design tokens, and placeholder routes. Supabase is available for future server-side features but is not required to run the homepage.
 
 ## Requirements
 
 - Node.js 20.9 or newer (Node.js 24 LTS was used for this setup)
 - npm
-- Supabase project URL and publishable key for a live connection check
+- Supabase project URL and publishable key only when configuring future Supabase features
 
 ## Setup
 
@@ -17,7 +17,7 @@ npm ci
 Copy-Item .env.example .env.local
 ```
 
-Fill in `.env.local` with the values for your Supabase project and WhatsApp number:
+Add the values you need to `.env.local`. Supabase and WhatsApp values are optional for local homepage development:
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=
@@ -34,7 +34,7 @@ NEXT_PUBLIC_SITE_URL=
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Without Supabase environment values, the home page shows that Supabase is not configured. Once values are set and the foundation migration is applied, the temporary home-page check reads `site_settings` and reports the connection.
+Open [http://localhost:3000](http://localhost:3000). The homepage renders without Supabase environment values.
 
 ## Supabase migration
 
@@ -60,5 +60,5 @@ npm run build
 - The header, menu, footer, and navigation labels are shared across routes.
 - Dark-background sections can opt into a contrasting header by setting `data-navbar-theme="dark"` on the section element; sections without it use the light header style.
 - The fixed WhatsApp button appears only when `NEXT_PUBLIC_WHATSAPP_NUMBER` contains a valid international number.
-- Contact details, social links, and the travel brand name are placeholders to replace with client-approved values.
+- Contact details and social links are placeholders to replace with client-approved values.
 - See [PROJECT.md](./PROJECT.md) for stack versions, conventions, assumptions, and the phase roadmap.

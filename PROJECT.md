@@ -1,4 +1,4 @@
-# Project: Field Notes Travel
+# Project: HorseBees
 
 ## Summary
 
@@ -106,7 +106,7 @@ The temporary home-page Supabase connection check was deleted when the homepage 
 
 ## Assumptions
 
-- “Field Notes Travel” is a temporary project name; replace it with the client's approved brand.
+- “HorseBees” is the current project brand.
 - Manrope is a placeholder geometric sans choice, pending brand review.
 - Contact email, phone numbers, Instagram/LinkedIn destinations, and the seeded address are placeholders. Replace them before launch.
 - The foundation migration seeds a reserved example phone number and `hello@example.com`; these are not client contact details.

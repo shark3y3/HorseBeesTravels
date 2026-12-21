@@ -13,7 +13,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Field Notes Travel",
+  title: "HorseBees",
   description: "Thoughtful, tailored travel planning.",
 };
 
