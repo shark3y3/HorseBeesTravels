@@ -3,7 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import { useCallback, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
 import { services } from "@/lib/data/services";
@@ -12,19 +12,67 @@ import { useGsap } from "@/lib/motion/useGsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { NavbarThemeSection } from "./NavbarThemeSection";
 
+const STACKED_LAYOUT_QUERY = "(max-width: 900px)";
+
 export function PinnedServices() {
   const stageRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const activeIndexRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [compactLayout, setCompactLayout] = useState(false);
+  const [revealedPanels, setRevealedPanels] = useState<ReadonlySet<number>>(() => new Set());
   const reducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
+  const stackedLayout = reducedMotion || compactLayout;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(STACKED_LAYOUT_QUERY);
+    const updateLayout = () => setCompactLayout(mediaQuery.matches);
+    updateLayout();
+    mediaQuery.addEventListener("change", updateLayout);
+    return () => mediaQuery.removeEventListener("change", updateLayout);
+  }, []);
+
+  useEffect(() => {
+    if (!compactLayout || reducedMotion) return;
+    const panels = stageRef.current?.querySelectorAll<HTMLElement>("[data-service-panel]");
+    if (!panels?.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleIndexes = entries
+          .filter((entry) => entry.isIntersecting)
+          .map((entry) => Number(entry.target.getAttribute("data-service-index")))
+          .filter(Number.isInteger);
+        if (visibleIndexes.length === 0) return;
+
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach((entry) => observer.unobserve(entry.target));
+        setRevealedPanels((current) => {
+          const next = new Set(current);
+          visibleIndexes.forEach((index) => next.add(index));
+          return next;
+        });
+      },
+      { threshold: 0.15 },
+    );
+    panels.forEach((panel) => observer.observe(panel));
+    return () => observer.disconnect();
+  }, [compactLayout, reducedMotion]);
 
   const animateServices = useCallback(() => {
     const stage = stageRef.current;
     const section = stage?.closest<HTMLElement>(".services-panels");
-    if (!stage || !section || reducedMotion) return;
+    if (
+      !stage ||
+      !section ||
+      stackedLayout ||
+      window.matchMedia(STACKED_LAYOUT_QUERY).matches
+    ) {
+      return;
+    }
 
     gsap.registerPlugin(ScrollTrigger);
     const panels = Array.from(stage.querySelectorAll<HTMLElement>("[data-service-panel]"));
@@ -130,7 +178,7 @@ export function PinnedServices() {
         0,
       );
     }
-  }, [reducedMotion]);
+  }, [stackedLayout]);
 
   useGsap(animateServices, stageRef);
 
@@ -145,7 +193,7 @@ export function PinnedServices() {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (stackedLayout || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
     event.preventDefault();
     const direction = event.key === "ArrowRight" ? 1 : -1;
     goToPanel(Math.max(0, Math.min(services.length - 1, activeIndex + direction)));
@@ -155,6 +203,7 @@ export function PinnedServices() {
     <NavbarThemeSection
       aria-label="Our services"
       className="services-panels"
+      data-stacked={stackedLayout ? "true" : undefined}
       onKeyDown={handleKeyDown}
       theme="light"
     >
@@ -166,7 +215,11 @@ export function PinnedServices() {
           <article
             className="services-panels__panel"
             data-service-panel
-            inert={!reducedMotion && index !== activeIndex}
+            data-service-index={index}
+            data-service-revealed={
+              stackedLayout && (reducedMotion || revealedPanels.has(index)) ? "" : undefined
+            }
+            inert={!stackedLayout && index !== activeIndex}
             key={service.slug}
           >
             <div aria-hidden="true" className="services-panels__background">
