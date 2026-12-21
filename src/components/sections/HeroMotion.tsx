@@ -5,24 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCallback, useRef, type ReactNode } from "react";
 import { useGsap } from "@/lib/motion/useGsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
-
-function readMotionNumber(name: string) {
-  const value = Number.parseFloat(
-    window.getComputedStyle(document.documentElement).getPropertyValue(name),
-  );
-  if (!Number.isFinite(value)) {
-    throw new Error(`Missing numeric motion token: ${name}`);
-  }
-  return value;
-}
-
-function readMotionLength(name: string) {
-  const value = window.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  if (!value) {
-    throw new Error(`Missing motion token: ${name}`);
-  }
-  return value;
-}
+import { readMotionNumber, readMotionValue } from "@/lib/motion/tokens";
 
 export function HeroMotion({ children }: { children: ReactNode }) {
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -50,7 +33,7 @@ export function HeroMotion({ children }: { children: ReactNode }) {
     }
 
     const revealDuration = readMotionNumber("--motion-hero-reveal-seconds");
-    const riseDistance = readMotionLength("--motion-hero-rise-distance");
+    const riseDistance = readMotionValue("--motion-hero-rise-distance");
 
     gsap
       .timeline()
