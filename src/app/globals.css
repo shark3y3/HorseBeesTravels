@@ -56,6 +56,9 @@
   --motion-service-panel-title-rise-percent: 100;
   --motion-service-panel-image-scale: 1.06;
   --motion-service-panel-scrub-seconds: 0.5;
+  --motion-globe-max-fps: 24;
+  --motion-globe-degrees-per-frame: 0.08;
+  --motion-globe-drag-sensitivity: 0.35;
 }
 
 @theme inline {
@@ -1189,6 +1192,130 @@
   text-transform: uppercase;
 }
 
+.global-presence {
+  padding: var(--space-section) var(--space-page);
+  background: var(--indigo);
+  color: var(--cream);
+}
+
+.global-presence__inner {
+  width: min(100%, 100rem);
+  margin-inline: auto;
+}
+
+.global-presence__header {
+  max-width: 65rem;
+  margin-bottom: var(--space-section);
+}
+
+.global-presence__eyebrow,
+.global-presence__country {
+  margin: 0;
+  color: var(--sky);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.global-presence__heading {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-heading-xl);
+  font-weight: 300;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.global-presence__heading span {
+  color: var(--sky);
+}
+
+.global-presence__offices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.global-presence__office {
+  min-width: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-on-dark);
+}
+
+.global-presence__office h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-heading-lg);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+
+.global-presence__office address,
+.global-presence__office a {
+  display: block;
+  color: color-mix(in srgb, var(--cream) 74%, transparent);
+  font-size: var(--text-label);
+  font-style: normal;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.global-presence__office a {
+  margin-top: var(--space-2);
+  color: var(--cream);
+  text-underline-offset: 0.25em;
+}
+
+.global-presence__map {
+  display: grid;
+  min-height: 20rem;
+  place-items: center;
+  margin-top: var(--space-12);
+}
+
+.global-presence__map-loading {
+  margin: 0;
+  color: color-mix(in srgb, var(--cream) 74%, transparent);
+  font-size: var(--text-body);
+  text-align: center;
+}
+
+.global-presence__globe {
+  display: block;
+  width: min(100%, 34rem);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-soft));
+  touch-action: none;
+  cursor: grab;
+}
+
+.global-presence__globe:active {
+  cursor: grabbing;
+}
+
+.global-presence__globe-ocean {
+  fill: var(--sky);
+}
+
+.global-presence__globe-graticule {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cream) 38%, transparent);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.global-presence__globe-country {
+  fill: var(--cream);
+  stroke: var(--indigo);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.global-presence__globe-country--highlighted {
+  fill: var(--indigo);
+  stroke: var(--cream);
+}
+
 .whatsapp-button {
   position: fixed;
   z-index: 90;
@@ -1384,9 +1511,26 @@
     width: 42vw;
   }
 
+  .global-presence__offices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+
   .menu-overlay__socials {
     width: 100%;
     margin-left: 0;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .global-presence__offices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .global-presence__offices {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
