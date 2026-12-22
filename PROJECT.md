@@ -2,16 +2,16 @@
 
 ## Summary
 
-An enquiry-first travel website. The current delivery includes the shared navigation, accessible menu, footer, scroll and route transitions, design tokens, and the completed editorial homepage: Hero, About, Stats, Services Intro, Pinned Services, Global Presence, and News. The temporary Supabase check was removed from the homepage. There are no forms, payments, public accounts, or admin UI in this phase.
+An enquiry-first travel website. The current delivery includes the shared navigation, accessible menu, footer, scroll and route transitions, design tokens, the editorial homepage, and the `/about`, `/services`, `/news`, and `/news/[slug]` pages. Public editorial content is read from Supabase with cached, validated placeholder fallbacks. There are no enquiry forms, payments, public accounts, or admin UI in this phase.
 
-**Current status: Phase 4 done.**
+**Current status: Phase 5 done.**
 
 ## Enquiry-first rules
 
 - The website generates travel enquiries; it does not accept payments.
 - There are no public user accounts. `/admin` is a placeholder route, not an admin application.
 - Future enquiry submissions should be validated and handled server-side. Do not expose private lead data through public APIs or tables.
-- `site_settings` is the only public-readable table in this foundation. Its row-level security policy permits `SELECT` only; no public write policy is defined.
+- Public reads are limited by RLS to published services, offices, stats, and posts, plus `site_settings`. Public writes are not granted; admin writes require the `is_admin()` policy.
 - Use only the Supabase publishable key in browser code. Never use or expose a secret/service-role key in a browser bundle, `NEXT_PUBLIC_` variable, or committed file.
 - Do not add analytics, CAPTCHA, animation, or other packages without confirming they are needed.
 
@@ -47,9 +47,10 @@ src/
     sections/               Homepage sections, the lazy globe, and small client animators
     ui/                     Button, IconButton, Input, Textarea, Checkbox, Select
   lib/
-    data/                   Typed placeholder services, offices, globe countries, and news
+    content/                Cached, validated, server-only Supabase readers and media URLs
+    data/                   Typed placeholder fallbacks, office/globe data, and news
     motion/                 Reduced-motion, GSAP context, text splitting, motion tokens
-    supabase/               Browser/server clients, types, session refresh
+    supabase/               Browser/server/public clients, database types, session refresh
     constants.ts            Brand name and main navigation
     images.ts               Central image manifest used by SiteImage
     utils.ts                Shared class-name helper
@@ -58,6 +59,7 @@ src/
 scripts/
   optimize-images.mjs       Resize gitignored source images and encode WebP
   check-images.mjs          Check manifest assets and compare original/WebP sizes
+  test-rls.mjs              Non-destructive public-role RLS checks
 supabase/
   migrations/               Database migrations
 public/
@@ -65,23 +67,68 @@ public/
 assets-original/             Local source images; ignored by Git
 ```
 
-Routes: `/`, `/about`, `/services`, `/news`, `/plan-your-trip`, `/thank-you`, and `/admin`. The root `not-found.tsx` provides the framework's 404 page.
+Routes: `/`, `/about`, `/services`, `/news`, `/news/[slug]`, `/plan-your-trip`, `/thank-you`, and `/admin`. The root `not-found.tsx` provides the framework's 404 page.
 The App Router's `src/app/template.tsx` delegates its route transition to `src/components/layout/PageTransition.tsx`.
 
 ## Homepage content
 
-The homepage order in `src/app/page.tsx` is Hero, About, Stats, Services Intro, Pinned Services, Global Presence, and News. The Footer is rendered by the shared root layout after page content, so it appears on every route. Browser-only animation is kept in client components; content sections remain server components where possible.
+The homepage order in `src/app/page.tsx` is Hero, About, Stats, Services Intro, Pinned Services, Global Presence, and News. The Footer is rendered by the shared root layout after page content, so it appears on every route. Browser-only animation is kept in client components; content sections remain server components where possible. Stats, service panels, offices/globe countries, news, and footer settings are read through the cached content layer.
 
 - Replace the temporary brand in `src/lib/constants.ts` (`BRAND_NAME`). The navbar, hero, and About label read it from this constant.
 - Edit the Hero eyebrow, tagline, and supporting copy in `src/components/sections/Hero.tsx`. `HeroMedia` accepts an optional video source; no hero video is currently supplied.
 - Edit the About statement, caption, and `highlights` list in `src/components/sections/About.tsx`. Highlight entries are matched case-insensitively after trailing punctuation is removed.
-- Replace the illustrative numbers and labels in the typed `stats` array in `src/components/sections/Stats.tsx`; remove the placeholder note only after figures are approved.
-- Edit the four service records (`slug`, `title`, `description`, and image key) in `src/lib/data/services.ts`. Their slugs are passed as the `service` query parameter on the Plan Your Trip links.
-- Edit office cards in `src/lib/data/offices.ts`. Add highlighted destinations to `globeCountries` in the same file using world-atlas country IDs. If the 110m topology omits a small country, add a `point` as `[longitude, latitude]`; Singapore is the current point fallback.
-- Edit the placeholder news records in `src/lib/data/news.ts`. They use `id`, `slug`, `title`, `category`, ISO date, and `excerpt`; list links currently go to `/news`.
+- Once migrations `0002_content.sql` and `0003_seed.sql` are applied, edit services, offices, stats, and posts in Supabase; `src/lib/data/` remains the typed fallback used when a read fails. Services use `slug`, `title`, `summary`, `description`, `image_key`, `sort_order`, and `is_published`; `image_key` must match a key in `src/lib/images.ts`. Service slugs populate `/plan-your-trip?service=<slug>`.
+- Office cards use `name`, `city`, `country`, `country_code`, `address`, `email`, `phone`, `sort_order`, and `is_published`. Office `country_code` and `site_settings.highlighted_countries` use ISO 3166-1 numeric country IDs as three-character strings; edit the latter array to highlight destinations on the globe. Keep globe fallback points in `src/lib/data/offices.ts` for countries omitted by the 110m topology; Singapore is the current point fallback.
+- News rows link to `/news/[slug]`; `/news?page=<number>` displays 10 posts per page. Add article text as plain text paragraphs separated by blank lines. Store `cover_path` as an object path inside the `site-media` bucket, not a full URL.
+- `src/lib/data/services.ts`, `offices.ts`, `stats.ts`, and `news.ts` define the fallback content. Edit them when changing the offline/error state; edit Supabase rows for normal content updates.
 - Footer email, phone numbers, social links, and credit are in `SITE_CONTACT` in `src/lib/constants.ts`.
 - Use `SiteImage` and the names in `src/lib/images.ts` for local photography. Update manifest dimensions and alternative text when replacing an image; keep the existing manifest key if a component still uses it.
 - The fixed navbar theme is declared per section through `NavbarThemeSection` (`light` or `dark`). Motion values, including the reduced mobile About parallax, are CSS custom properties in `src/app/globals.css`. Service panels pin only above 900px when reduced motion is off; at narrower widths they become stacked panels. GSAP section animations are disabled at widths up to 700px.
+
+## Supabase content
+
+### Schema and access
+
+- `0001_foundation.sql` creates the singleton `site_settings` row and was applied manually in the Supabase SQL editor.
+- `0002_content.sql` creates `admins`, `services`, `offices`, `stats`, and `posts`; extends settings; adds timestamp triggers, indexes, RLS policies, and the public `site-media` bucket. `offices` and `stats` also have `created_at` and `updated_at` so they use the shared timestamp trigger.
+- `0003_seed.sql` inserts marked placeholder services, offices, stats, settings, two published posts, and one unpublished post. Seed statements use `ON CONFLICT DO NOTHING`.
+- Public roles can select published content and settings. The `admins` table has no API grants or policies. Content writes require an authenticated user and an `is_admin()` RLS policy; no admin account or UI is created in this phase. Storage reads are public; writes are restricted to admins.
+- Migrations have not been applied remotely by this implementation. Apply them in order using the Supabase SQL Editor: open the project's SQL Editor, paste and run the complete contents of `0002_content.sql`, confirm it succeeds, then paste and run `0003_seed.sql`. Do not run `supabase db push` or `supabase db reset`. Verify the tables and placeholder rows in the Table Editor before switching the site to the database content.
+- To regenerate the hand-written TypeScript schema after applying migrations and authenticating the Supabase CLI, run from the repository root in PowerShell:
+
+  ```powershell
+  npx supabase gen types typescript --project-id <project-ref> --schema public | Set-Content -Encoding utf8 src/lib/supabase/database.types.ts
+  ```
+
+### Reads, cache, and fallbacks
+
+- `src/lib/content/index.ts` exports `getSiteSettings`, `getServices`, `getOffices`, `getStats`, `getPosts`, `getPostBySlug`, and `getAllPostSlugs`. These are server-only cached functions and use a cookie-less client with only the publishable key.
+- Each reader uses `use cache`, `cacheLife("minutes")`, and a table tag (`site-settings`, `services`, `offices`, `stats`, or `posts`). Cache lifetime is one minute before revalidation and one hour before expiration. A future server-side admin action can revalidate the matching tag; no public invalidation endpoint is exposed.
+- Zod validates Supabase responses. Failed requests and invalid responses are logged server-side and use the corresponding typed placeholder data. Empty successful content lists remain empty, except the static post-slug list uses its fallback when empty so static route generation always has a path.
+- Article cover URLs are built by `src/lib/content/media.ts` from a `cover_path` and the Supabase project URL. `next.config.ts` permits only the project's derived `site-media` storage host and path.
+- `npm run test:rls` uses the public URL and publishable key from the process environment. It checks public reads, unpublished-post visibility, denied writes, admin visibility, and storage uploads. It should be run only against the intended non-production/test project after both migrations and seeds are applied. A successful write probe is reported as a failure; any uniquely named probe created by a misconfigured policy must be removed manually.
+
+### Adding a post with SQL
+
+Until a CMS exists, insert posts in the Supabase SQL Editor. Keep article bodies as plain text and separate paragraphs with blank lines. Use an object path (or `null`) for `cover_path`.
+
+```sql
+insert into public.posts (
+  slug, title, category, excerpt, body, cover_path, published_at, is_published
+)
+values (
+  'example-travel-note',
+  'Example travel note',
+  'Travel notes',
+  'A short summary for the news list and metadata.',
+  E'First paragraph.\n\nSecond paragraph.',
+  null,
+  now(),
+  false
+);
+```
+
+Review the draft, then set `is_published = true` when approved. The public policy also hides posts whose `published_at` is in the future.
 
 ## Image optimization
 
@@ -118,7 +165,7 @@ Copy `.env.example` to `.env.local`; the latter is ignored by Git.
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`          | International WhatsApp number, digits or `+` prefix |
 | `NEXT_PUBLIC_SITE_URL`                 | Canonical site URL                                  |
 
-The temporary home-page Supabase connection check was deleted when the homepage sections were assembled. Supabase setup remains documented here for future server-side features; no live connection is required to render the homepage.
+The homepage's Supabase readers use the publishable key only. When Supabase is unreachable or the content migrations are not yet applied, typed placeholders keep the site renderable.
 
 ## Assumptions
 
@@ -128,15 +175,18 @@ The temporary home-page Supabase connection check was deleted when the homepage 
 - The foundation migration seeds a reserved example phone number and `hello@example.com`; these are not client contact details.
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` is not present until the client supplies it, so the floating action remains hidden until configured.
 - The project lives under OneDrive. File sync can contend with `node_modules`, build output, and Git; move the repository outside OneDrive if installs or builds become unreliable.
-- Live Supabase connectivity remains unverified because no project credentials were supplied; it is not checked by the homepage.
+- Migrations `0002_content.sql` and `0003_seed.sql` are intentionally unapplied; this implementation does not change the remote database. The current build exercised the readers' fallback behavior against the pre-content schema.
 - Homepage copy and all three stat values remain illustrative placeholders pending approved brand language and verified business figures.
 - The available `statsBg` photograph shows an airplane wing above sunset clouds rather than a blue-sky-only image; it is currently darkened for white-text contrast.
 - No hero video asset is present, so the optional video slot is unused.
-- Services, offices, globe destinations, news records, and footer contact details are typed placeholders pending approved production content and Supabase integration.
+- Services, offices, globe destinations, news records, and footer contact details remain placeholder content until approved values replace the seeds and fallbacks.
 - The globe uses the bundled 110m world-atlas topology for a lighter client payload. Singapore is shown and focusable with its data-driven point because that resolution omits its country geometry.
 - At widths up to 900px the service panels use a stacked, lightweight reveal instead of a scroll pin; reduced-motion users always get static stacked panels. GSAP section animations do not initialize at widths up to 700px. This is the tested compact-screen fallback for smoother scrolling.
 - The latest throttled Lighthouse runs measured mobile performance 68, accessibility 0.96, LCP 1.8s, TBT 3.16s, CLS 0; desktop performance 88, accessibility 0.96, LCP 1.1s, TBT 250ms, CLS 0. Lighthouse identified the mobile “Plan Your Trip” navbar label as its LCP candidate and the desktop hero wordmark as its candidate. Mobile TBT remains a pre-launch optimization item despite the smooth globe and stacked services in browser checks.
 - WebP variants were generated from local copies of the current JPEGs; all source JPEGs are retained. New originals should be placed in `assets-original/` before running the optimizer.
+- Next.js 16.5.3 with Cache Components does not support exporting `dynamicParams`; the news detail route therefore uses Next.js's default on-demand handling for ungenerated slugs and calls `notFound()` for missing or unpublished posts.
+- The data fallback was exercised both against the pre-content schema and in a dev process using a throwaway unreachable Supabase URL and placeholder publishable key. Browser checks covered the new routes and the homepage at 375px, 768px, and 1440px with reduced motion on and off, plus five full-page scroll cycles and five About/home navigation cycles. No RLS probes were run because the migrations are unapplied.
+- Lighthouse figures below are the Phase 4 homepage baseline, not a Phase 5 re-measurement. Run production browser checks and `npm run test:rls` after applying both migrations to the intended non-production project.
 
 ## Phases 0–9
 
@@ -147,12 +197,12 @@ The temporary home-page Supabase connection check was deleted when the homepage 
 | 2     | Editorial shell, navigation, tokens, Supabase foundation            | **Done** |
 | 3     | Hero, About, and Stats homepage narrative                            | **Done** |
 | 4     | Homepage services, global presence, news, footer, and motion QA      | **Done** |
-| 5     | Supabase-backed editorial content and News detail pages              | Planned  |
+| 5     | Supabase-backed editorial content and inner pages                    | **Done** |
 | 6     | Plan-your-trip enquiry flow and thank-you experience                 | Planned  |
 | 7     | Server-side lead storage, validation, and operational notifications | Planned  |
 | 8     | Admin/CMS decisions, SEO, and content handoff                       | Planned  |
 | 9     | Responsive/accessibility/performance QA and deployment              | Planned  |
 
-### Exact next step: Phase 5
+### Exact next step: Phase 6
 
-Define and verify the Supabase read model and row-level security for services, offices/destinations, and news; replace the matching typed placeholder arrays with server-side reads without rewriting the current sections; then add `/news/[slug]` pages and connect the news links. Keep the enquiry form out of scope until Phase 6.
+Build the enquiry flow at `/plan-your-trip`: define the typed fields and validation, read the selected service from `?service=<slug>`, and implement accessible submission and confirmation states. Keep private enquiry data server-side; decide and review the lead-storage schema and write policy before adding any database writes.
