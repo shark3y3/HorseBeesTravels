@@ -19,8 +19,22 @@ function errorCode(error) {
 }
 
 function isAccessDenied(error) {
-  const code = errorCode(error);
-  return code === "42501" || code === "PGRST301" || code === "401" || code === "403";
+  if (typeof error !== "object" || error === null) return false;
+
+  const code = "code" in error && typeof error.code === "string" ? error.code : "";
+  const status =
+    "statusCode" in error && typeof error.statusCode === "string"
+      ? error.statusCode
+      : "status" in error && typeof error.status === "number"
+        ? String(error.status)
+        : "";
+
+  return (
+    code === "42501" ||
+    code === "PGRST301" ||
+    status === "401" ||
+    status === "403"
+  );
 }
 
 async function runRequest(label, request, expected) {
