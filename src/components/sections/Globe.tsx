@@ -89,10 +89,14 @@ export default function Globe({
       .clipAngle(90)
       .rotate(rotation);
     const path = geoPath(projection);
-    const countries = countryCollection.features.map((country) => ({
-      id: String(country.id ?? ""),
-      d: path(country) ?? "",
-    }));
+    const countries = countryCollection.features.map((country, index) => {
+      const id = String(country.id ?? "");
+      return {
+        id,
+        key: id || `country-${index}`,
+        d: path(country) ?? "",
+      };
+    });
     const countryIds = new Set(countries.map(({ id }) => id));
     const markers = globeCountries.flatMap((country) => {
       if (!country.point || countryIds.has(country.id)) return [];
@@ -228,7 +232,7 @@ export default function Globe({
     >
       <circle className="global-presence__globe-ocean" cx="320" cy="320" r="290" />
       <path className="global-presence__globe-graticule" d={mapPaths.graticulePath} />
-      {mapPaths.countries.map(({ d, id }) => (
+      {mapPaths.countries.map(({ d, id, key }) => (
         <path
           className={
             highlightedIds.has(id)
@@ -236,7 +240,7 @@ export default function Globe({
               : "global-presence__globe-country"
           }
           d={d}
-          key={id}
+          key={key}
         />
       ))}
       {mapPaths.markers.map(({ id, x, y }) => (
