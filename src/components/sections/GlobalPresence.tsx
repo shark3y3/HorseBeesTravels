@@ -57,7 +57,7 @@ export function GlobalPresence() {
           {offices.map((office) => (
             <article
               className="global-presence__office"
-              key={office.countryId}
+              key={office.countryCode}
               onBlur={(event) => {
                 if (
                   !event.currentTarget.contains(event.relatedTarget) &&
@@ -66,8 +66,8 @@ export function GlobalPresence() {
                   setFocusedCountry(null);
                 }
               }}
-              onFocus={() => setFocusedCountry(office.countryId)}
-              onMouseEnter={() => setFocusedCountry(office.countryId)}
+              onFocus={() => setFocusedCountry(office.countryCode)}
+              onMouseEnter={() => setFocusedCountry(office.countryCode)}
               onMouseLeave={(event) => {
                 if (!event.currentTarget.matches(":focus-within")) {
                   setFocusedCountry(null);

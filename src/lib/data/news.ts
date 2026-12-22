@@ -7,6 +7,11 @@ export type NewsPost = {
   excerpt: string;
 };
 
+export type PostDetail = NewsPost & {
+  body: string;
+  coverPath: string | null;
+};
+
 export const news = [
   {
     id: "slow-travel",
