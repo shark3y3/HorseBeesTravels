@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
-import { services } from "@/lib/data/services";
+import type { Service } from "@/lib/data/services";
 import { readMotionNumber } from "@/lib/motion/tokens";
 import { useGsap } from "@/lib/motion/useGsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
@@ -14,7 +14,7 @@ import { NavbarThemeSection } from "./NavbarThemeSection";
 
 const STACKED_LAYOUT_QUERY = "(max-width: 900px)";
 
-export function PinnedServices() {
+export function PinnedServices({ services }: { services: readonly Service[] }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const activeIndexRef = useRef(0);
@@ -178,7 +178,7 @@ export function PinnedServices() {
         0,
       );
     }
-  }, [stackedLayout]);
+  }, [services.length, stackedLayout]);
 
   useGsap(animateServices, stageRef);
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SiteImage } from "@/components/ui/SiteImage";
-import { news } from "@/lib/data/news";
+import type { NewsPost } from "@/lib/data/news";
 import { NavbarThemeSection } from "./NavbarThemeSection";
 import { NewsMotion } from "./NewsMotion";
 
@@ -11,7 +11,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "UTC",
 });
 
-export function News() {
+export function News({ posts }: { posts: readonly NewsPost[] }) {
   return (
     <NavbarThemeSection
       aria-labelledby="news-heading"
@@ -29,7 +29,7 @@ export function News() {
           <h2 id="news-heading">News &amp; insights</h2>
         </header>
         <ul className="news-section__list">
-          {news.map((post) => (
+          {posts.map((post) => (
             <li className="news-section__row" data-news-row key={post.id}>
               <article className="news-section__article">
                 <div className="news-section__copy">
@@ -42,7 +42,7 @@ export function News() {
                   <h3>{post.title}</h3>
                   <p>{post.excerpt}</p>
                 </div>
-                <Link className="news-section__link" href="/news">
+                <Link className="news-section__link" href={`/news/${post.slug}`}>
                   Read more
                   <svg aria-hidden="true" fill="none" viewBox="0 0 16 16">
                     <path d="M2.5 8h10m-4-4 4 4-4 4" />

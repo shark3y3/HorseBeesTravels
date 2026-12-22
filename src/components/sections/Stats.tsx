@@ -1,23 +1,11 @@
 import { SiteImage } from "@/components/ui/SiteImage";
+import type { Stat } from "@/lib/data/stats";
 import { NavbarThemeSection } from "./NavbarThemeSection";
 import { StatsMotion } from "./StatsMotion";
 
-type Stat = {
-  value: number;
-  suffix: string;
-  unit?: string;
-  label: string;
-};
-
-const stats: readonly Stat[] = [
-  { value: 12_000, suffix: "+", label: "Happy travellers" },
-  { value: 60, suffix: "+", label: "Destinations" },
-  { value: 10, suffix: "+", unit: "years", label: "of experience" },
-];
-
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
-export function Stats() {
+export function Stats({ stats }: { stats: readonly Stat[] }) {
   return (
     <NavbarThemeSection
       aria-labelledby="stats-heading"
@@ -45,8 +33,8 @@ export function Stats() {
           </div>
           {stats.map((stat, index) => {
             const accessibleLabel = [
+              stat.prefix,
               `${numberFormatter.format(stat.value)}${stat.suffix}`,
-              stat.unit,
               stat.label,
             ]
               .filter(Boolean)
@@ -59,11 +47,11 @@ export function Stats() {
                 key={stat.label}
               >
                 <p aria-hidden="true" className="stats__value">
+                  {stat.prefix ? <span className="stats__prefix">{stat.prefix}</span> : null}
                   <span data-stat-counter data-stat-value={stat.value}>
                     {numberFormatter.format(stat.value)}
                   </span>
                   <span className="stats__suffix">{stat.suffix}</span>
-                  {stat.unit ? <span className="stats__unit">{stat.unit}</span> : null}
                 </p>
                 <p aria-hidden="true" className="stats__label">
                   {stat.label}

@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
-import { offices } from "@/lib/data/offices";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Office } from "@/lib/data/offices";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { NavbarThemeSection } from "./NavbarThemeSection";
 
@@ -11,11 +11,21 @@ const Globe = dynamic(() => import("./Globe"), {
   loading: () => <p className="global-presence__map-loading">Preparing the world map…</p>,
 });
 
-export function GlobalPresence() {
+export function GlobalPresence({
+  offices,
+  highlightedCountryIds,
+}: {
+  offices: readonly Office[];
+  highlightedCountryIds: readonly string[];
+}) {
   const [mapHost, setMapHost] = useState<HTMLDivElement | null>(null);
   const [shouldLoadMap, setShouldLoadMap] = useState(false);
   const [focusCountryId, setFocusCountryId] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
+  const mapCountryIds = useMemo(
+    () => Array.from(new Set([...highlightedCountryIds, ...offices.map(({ countryCode }) => countryCode)])),
+    [highlightedCountryIds, offices],
+  );
 
   const mapHostRef = useCallback((node: HTMLDivElement | null) => {
     setMapHost(node);
@@ -83,7 +93,11 @@ export function GlobalPresence() {
         </div>
         <div className="global-presence__map" ref={mapHostRef}>
           {shouldLoadMap ? (
-            <Globe focusCountryId={focusCountryId} reducedMotion={reducedMotion} />
+            <Globe
+              focusCountryId={focusCountryId}
+              highlightedCountryIds={mapCountryIds}
+              reducedMotion={reducedMotion}
+            />
           ) : (
             <p className="global-presence__map-loading">A world connected by thoughtful travel.</p>
           )}

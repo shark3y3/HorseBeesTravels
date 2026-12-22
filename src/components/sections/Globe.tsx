@@ -15,6 +15,7 @@ import { readMotionNumber } from "@/lib/motion/tokens";
 
 type GlobeProps = {
   focusCountryId: string | null;
+  highlightedCountryIds: readonly string[];
   reducedMotion: boolean;
 };
 
@@ -64,15 +65,18 @@ if (countryFeatures.type !== "FeatureCollection") {
 }
 
 const countryCollection = countryFeatures;
-const highlightedIds = new Set<string>(globeCountries.map(({ id }) => id));
-
-export default function Globe({ focusCountryId, reducedMotion }: GlobeProps) {
+export default function Globe({
+  focusCountryId,
+  highlightedCountryIds,
+  reducedMotion,
+}: GlobeProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragStartRef = useRef<DragStart | null>(null);
   const isVisibleRef = useRef(false);
   const isHoveredRef = useRef(false);
   const rotationRef = useRef<[number, number, number]>([-25, -18, 0]);
   const [rotation, setRotation] = useState<[number, number, number]>([-25, -18, 0]);
+  const highlightedIds = useMemo(() => new Set(highlightedCountryIds), [highlightedCountryIds]);
 
   useEffect(() => {
     rotationRef.current = rotation;
