@@ -24,6 +24,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      leads: {
+        Row: {
+          id: string;
+          created_at: string;
+          first_name: string;
+          last_name: string;
+          email: string;
+          phone: string;
+          company: string | null;
+          services: string[];
+          destination: string | null;
+          travel_start: string | null;
+          travel_end: string | null;
+          dates_flexible: boolean;
+          travellers: number | null;
+          budget_range: string | null;
+          message: string | null;
+          source_page: string;
+          utm_source: string | null;
+          utm_medium: string | null;
+          utm_campaign: string | null;
+          consent: boolean;
+          consented_at: string;
+          ip_hash: string | null;
+          user_agent: string | null;
+          status: "new" | "contacted" | "quoted" | "won" | "lost" | "spam";
+          internal_notes: string | null;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          first_name: string;
+          last_name: string;
+          email: string;
+          phone: string;
+          company?: string | null;
+          services: string[];
+          destination?: string | null;
+          travel_start?: string | null;
+          travel_end?: string | null;
+          dates_flexible?: boolean;
+          travellers?: number | null;
+          budget_range?: string | null;
+          message?: string | null;
+          source_page: string;
+          utm_source?: string | null;
+          utm_medium?: string | null;
+          utm_campaign?: string | null;
+          consent: boolean;
+          consented_at: string;
+          ip_hash?: string | null;
+          user_agent?: string | null;
+          status?: "new" | "contacted" | "quoted" | "won" | "lost" | "spam";
+          internal_notes?: string | null;
+        };
+        Update: {
+          status?: "new" | "contacted" | "quoted" | "won" | "lost" | "spam";
+          internal_notes?: string | null;
+        };
+        Relationships: [];
+      };
       offices: {
         Row: {
           id: string;
@@ -160,6 +221,7 @@ export type Database = {
           tagline: string | null;
           social_links: Json;
           highlighted_countries: string[];
+          brochure_url: string | null;
           updated_at: string;
         };
         Insert: {
@@ -171,6 +233,7 @@ export type Database = {
           tagline?: string | null;
           social_links?: Json;
           highlighted_countries?: string[];
+          brochure_url?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -182,6 +245,7 @@ export type Database = {
           tagline?: string | null;
           social_links?: Json;
           highlighted_countries?: string[];
+          brochure_url?: string | null;
           updated_at?: string;
         };
         Relationships: [];

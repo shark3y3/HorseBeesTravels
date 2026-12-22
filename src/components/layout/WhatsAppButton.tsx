@@ -1,8 +1,15 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 export function WhatsAppButton() {
+  const pathname = usePathname();
   const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
   if (number.length < 7 || number.length > 15) return null;
 
-  const message = encodeURIComponent("Hello, I would like to plan a trip.");
+  const message = encodeURIComponent(
+    `Hello, I would like to plan a trip. I am contacting you from ${pathname || "/"}.`,
+  );
 
   return (
     <a

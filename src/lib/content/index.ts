@@ -22,6 +22,7 @@ export type SiteSettings = {
   tagline: string;
   socialLinks: SocialLink[];
   highlightedCountries: string[];
+  brochureUrl: string | null;
   updatedAt: string | null;
 };
 
@@ -82,6 +83,7 @@ const siteSettingsRowSchema = z.object({
   tagline: z.string().nullable(),
   social_links: socialLinksSchema,
   highlighted_countries: z.array(z.string().regex(/^\d{3}$/)),
+  brochure_url: z.string().url().nullable().optional(),
   updated_at: z.string().datetime({ offset: true }),
 });
 
@@ -93,6 +95,7 @@ const siteSettingsSchema = siteSettingsRowSchema.transform((settings) => ({
   tagline: settings.tagline?.trim() || "PLACEHOLDER: Journeys made personal.",
   socialLinks: Object.entries(settings.social_links).map(([label, href]) => ({ label, href })),
   highlightedCountries: settings.highlighted_countries,
+  brochureUrl: settings.brochure_url ?? null,
   updatedAt: settings.updated_at,
 }));
 
@@ -164,6 +167,7 @@ function placeholderSiteSettings(): SiteSettings {
     tagline: "PLACEHOLDER: Journeys made personal.",
     socialLinks: SITE_CONTACT.socials.map(({ href, label }) => ({ href, label })),
     highlightedCountries: globeCountries.map(({ id }) => id),
+    brochureUrl: null,
     updatedAt: null,
   };
 }
@@ -187,7 +191,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   return readPublicData(
     "site settings",
     () => createPublicClient().from("site_settings").select(
-      "whatsapp_number,contact_email,phone,address,tagline,social_links,highlighted_countries,updated_at",
+      "whatsapp_number,contact_email,phone,address,tagline,social_links,highlighted_countries,brochure_url,updated_at",
     ).eq("id", 1).maybeSingle(),
     siteSettingsSchema,
     placeholderSiteSettings(),

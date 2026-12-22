@@ -4,7 +4,7 @@
 
 An enquiry-first travel website. The current delivery includes the shared navigation, accessible menu, footer, scroll and route transitions, design tokens, the editorial homepage, and the `/about`, `/services`, `/news`, and `/news/[slug]` pages. Public editorial content is read from Supabase with cached, validated placeholder fallbacks. There are no enquiry forms, payments, public accounts, or admin UI in this phase.
 
-**Current status: Phase 5 done.**
+**Current status: Phase 6 done.**
 
 ## Enquiry-first rules
 
@@ -198,7 +198,7 @@ The homepage's Supabase readers use the publishable key only. When Supabase is u
 | 3     | Hero, About, and Stats homepage narrative                            | **Done** |
 | 4     | Homepage services, global presence, news, footer, and motion QA      | **Done** |
 | 5     | Supabase-backed editorial content and inner pages                    | **Done** |
-| 6     | Plan-your-trip enquiry flow and thank-you experience                 | Planned  |
+| 6     | Plan-your-trip enquiry flow and thank-you experience                 | **Done** |
 | 7     | Server-side lead storage, validation, and operational notifications | Planned  |
 | 8     | Admin/CMS decisions, SEO, and content handoff                       | Planned  |
 | 9     | Responsive/accessibility/performance QA and deployment              | Planned  |
@@ -206,3 +206,90 @@ The homepage's Supabase readers use the publishable key only. When Supabase is u
 ### Exact next step: Phase 6
 
 Build the enquiry flow at `/plan-your-trip`: define the typed fields and validation, read the selected service from `?service=<slug>`, and implement accessible submission and confirmation states. Keep private enquiry data server-side; decide and review the lead-storage schema and write policy before adding any database writes.
+
+## Phase 6 lead flow
+
+### Status
+
+Phase 6 is implemented. The lead migration is a file for manual application and has not been pushed or applied remotely.
+
+### Lead flow diagram
+
+`/plan-your-trip` form -> browser field/pending state -> Server Action -> Zod validation -> honeypot/minimum-time/Turnstile checks -> HMAC IP hash and duplicate/rate queries -> admin Supabase insert -> redirect to `/thank-you?ref=<short id>` -> `after()` Resend owner notification and optional customer reply.
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser-safe Supabase publishable key. |
+| `SUPABASE_SECRET_KEY` | Server-only key for lead inserts and rate checks. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public Cloudflare Turnstile widget key. |
+| `TURNSTILE_SECRET_KEY` | Server-only Turnstile verification key. |
+| `LEAD_HASH_SALT` | Server-only HMAC salt used to hash client IP addresses. |
+| `RESEND_API_KEY` | Server-only Resend API key. |
+| `LEADS_NOTIFY_EMAIL` | Owner address for lead notifications. |
+| `SEND_CUSTOMER_AUTOREPLY` | Set exactly to `true` to send the customer auto-reply. |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | International WhatsApp number. |
+| `NEXT_PUBLIC_SITE_URL` | Canonical deployed site URL. |
+
+### Apply migration 0004
+
+1. Open the intended Supabase project SQL Editor.
+2. Paste and run the complete contents of `supabase/migrations/0004_leads.sql`.
+3. Confirm the `lead_status` enum and `leads` table exist and that `site_settings.brochure_url` exists.
+4. Run `npm run test:rls` using only the publishable key environment variables.
+5. Do not run `supabase db push`, `supabase db reset`, or remote database commands.
+
+### Key rotation
+
+- Rotate `SUPABASE_SECRET_KEY` in Supabase, then update local `.env.local` and Vercel server variables together.
+- Rotate `TURNSTILE_SECRET_KEY` and the public Turnstile site key as a pair in Cloudflare and application environments.
+- Rotate `RESEND_API_KEY` in Resend and update server environments.
+- Generate a new random `LEAD_HASH_SALT`; after rotation, existing IP hashes no longer match and the salt can never be reconstructed.
+- Never place server-only values in `NEXT_PUBLIC_*`, source, logs, screenshots, commits, or chat.
+
+### Email testing
+
+Set `RESEND_API_KEY`, `LEADS_NOTIFY_EMAIL`, and optionally `SEND_CUSTOMER_AUTOREPLY=true`. Submit a lead and verify the owner notification; with auto-reply enabled, verify the customer message in the Resend dashboard and customer inbox. Resend/provider failures must be visible only in server logs and must not prevent the saved lead or thank-you redirect.
+
+### Manual lead tests
+
+| Case | Expected result |
+| --- | --- |
+| Valid submission | Lead inserted once, owner email attempted, customer reply attempted only when enabled, redirect to thank-you. |
+| Missing required fields | Server returns inline field errors; no insert or email. |
+| Honeypot filled | Success-looking response; no insert or email. |
+| Submitted under 3 seconds | Submission rejected with a friendly retry message; no insert. |
+| Duplicate email within 10 minutes | Success-looking response with no new insert or email. |
+| Duplicate phone within 10 minutes | Success-looking response with no new insert or email. |
+| Six rapid submissions from one IP | Fifth onward succeeds visually only as success-looking but is not inserted or emailed. |
+| Turnstile failure | Inline security error, widget reset, no insert. |
+| Email provider failure | Lead remains inserted and thank-you redirect still succeeds; server logs the provider failure. |
+
+### Privacy and CSP
+
+The `/privacy` route is a clearly marked placeholder. The final legal text must be written or reviewed by the client or a lawyer before launch.
+
+No strict CSP was added because it could break Cloudflare Turnstile or GSAP. The current security headers add `frame-ancestors 'none'` in CSP plus `X-Frame-Options: DENY`. If a strict CSP is introduced later, allow only approved origins, at minimum the Cloudflare Turnstile script/frame endpoints and any GSAP/font/media origins actually used. Do not weaken this silently.
+
+### Assumptions
+
+- The public lead form uses the existing placeholder contact details until they are replaced in Supabase or constants.
+- The Resend sender is the provider sandbox sender until a verified production domain is configured.
+- Duplicate and IP-rate responses intentionally do not disclose whether a lead was stored.
+- Email delivery is best-effort through `after()` and is not durable or retried.
+- The short thank-you reference is derived from the lead UUID; personal data is not rendered on the page.
+- The site form is available to public users, but public database roles have no lead insert, select, update, or delete privileges.
+
+### Test commands
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run test:leads`
+- `npm run test:rls`
+- `npm run build`
+
+### Exact next step: Phase 6B
+
+Build the authenticated admin lead panel: admin-only lead list/detail, search and status updates, protected server routes/actions, and no public lead exposure.

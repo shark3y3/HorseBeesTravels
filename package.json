@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test:leads": "node --experimental-strip-types --test tests/leads.test.ts",
     "test:rls": "node scripts/test-rls.mjs",
     "check:images": "node scripts/check-images.mjs",
     "optimize:images": "node scripts/optimize-images.mjs"

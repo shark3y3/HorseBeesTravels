@@ -159,6 +159,9 @@ export function MenuOverlay({ isOpen, onClose, triggerRef }: MenuOverlayProps) {
                 ))}
               </ul>
             </nav>
+            <Link className="button menu-overlay__cta" href="/plan-your-trip" onClick={onClose}>
+              Plan your trip
+            </Link>
             <div className="menu-overlay__contact">
               <a href={`mailto:${menuLinks.email}`}>{menuLinks.email}</a>
               <a href="tel:+15550100100">{menuLinks.phone}</a>

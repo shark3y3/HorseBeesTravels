@@ -89,6 +89,9 @@ async function PostContent({ params }: PostPageProps) {
             <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
           ))}
         </div>
+        <Link className="button article-page__cta" href="/plan-your-trip">
+          Plan your trip
+        </Link>
         <nav aria-label="More stories" className="article-page__navigation">
           {olderPost ? (
             <Link href={`/news/${olderPost.slug}`} rel="prev">

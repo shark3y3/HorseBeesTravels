@@ -107,6 +107,9 @@ async function NewsListing({ searchParams }: NewsPageProps) {
             )}
           </nav>
         )}
+        <Link className="button news-page__cta" href="/plan-your-trip">
+          Plan your trip
+        </Link>
       </div>
     </NavbarThemeSection>
   );

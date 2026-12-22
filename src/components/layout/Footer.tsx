@@ -49,6 +49,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 {label}
               </Link>
             ))}
+            <Link href="/privacy">Privacy</Link>
           </nav>
         </div>
       </div>

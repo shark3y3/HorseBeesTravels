@@ -37,6 +37,51 @@ function isAccessDenied(error) {
   );
 }
 
+function isPermissionOrRlsDenied(error) {
+  return typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "42501";
+}
+
+async function runDeniedUpdate(label, request, targetDescription) {
+  try {
+    const { data, error } = await request();
+
+    if (error) {
+      const code = errorCode(error);
+      if (isPermissionOrRlsDenied(error)) {
+        addResult(label, true, `Blocked by permission/RLS (${code}).`);
+      } else {
+        addResult(
+          label,
+          false,
+          `TEST PROBLEM, not a security result: update for ${targetDescription} failed with ${code} (${error.message ?? "no message"}).`,
+        );
+      }
+      return;
+    }
+
+    if (Array.isArray(data) && data.length === 0) {
+      addResult(label, true, `RLS hid ${targetDescription}; zero rows affected.`);
+      return;
+    }
+
+    const affected = Array.isArray(data) ? data.length : 1;
+    addResult(
+      label,
+      false,
+      `SECURITY RESULT: public UPDATE unexpectedly succeeded for ${targetDescription}; ${affected} row(s) affected.`,
+    );
+  } catch (error) {
+    addResult(
+      label,
+      false,
+      `TEST PROBLEM, not a security result: update for ${targetDescription} threw (${errorCode(error)}).`,
+    );
+  }
+}
+
 async function runRequest(label, request, expected, unexpectedSuccessDetail) {
   try {
     const { data, error } = await request();
@@ -190,6 +235,37 @@ async function runChecks() {
     "denied",
   );
 
+  await runRequest(
+    "Public SELECT leads denied",
+    () => client.from("leads").select("id").limit(1),
+    "denied",
+  );
+  await runRequest(
+    "Public INSERT leads denied",
+    () =>
+      client.from("leads").insert({
+        first_name: "RLS",
+        last_name: "Probe",
+        email: `${randomUUID()}@example.invalid`,
+        phone: "+10000000000",
+        services: ["other"],
+        source_page: "/plan-your-trip",
+        consent: true,
+        consented_at: new Date().toISOString(),
+      }).select(),
+    "denied",
+  );
+  await runDeniedUpdate(
+    "Public UPDATE leads denied",
+    () => client.from("leads").update({ status: "spam" }).eq("id", randomUUID()).select(),
+    "a nonexistent leads row",
+  );
+  await runRequest(
+    "Public DELETE leads denied",
+    () => client.from("leads").delete().eq("id", randomUUID()).select(),
+    "denied",
+  );
+
   for (const table of ["admins", "services", "offices", "stats", "posts", "site_settings"]) {
     const targetColumn = table === "admins" ? "user_id" : "id";
     const targetId = probe.ids[table];
@@ -201,22 +277,133 @@ async function runChecks() {
       `remove the probe row at ${table}.${targetColumn}=${targetId} with an authorized admin session.`,
     );
 
-    const update =
-      table === "admins"
-        ? { created_at: new Date().toISOString() }
-        : table === "site_settings"
-          ? { address: "RLS probe" }
-          : { sort_order: 0 };
-
-    await runRequest(
-      `Public UPDATE ${table} denied`,
-      () => client.from(table).update(update).eq(targetColumn, targetId).select(),
-      "denied",
-    );
     await runRequest(
       `Public DELETE ${table} denied`,
       () => client.from(table).delete().eq(targetColumn, targetId).select(),
       "denied",
+    );
+  }
+
+  await runDeniedUpdate(
+    "Public UPDATE admins denied",
+    () =>
+      client
+        .from("admins")
+        .update({ created_at: new Date().toISOString() })
+        .eq("user_id", randomUUID())
+        .select("user_id"),
+    "a nonexistent admins row",
+  );
+
+  const realUpdateTargets = [
+    {
+      table: "services",
+      select: "id,title",
+      filter: (query) => query.eq("is_published", true).limit(1),
+      update: (row) => ({ title: row.title }),
+      description: "published services row",
+    },
+    {
+      table: "offices",
+      select: "id,name",
+      filter: (query) => query.eq("is_published", true).limit(1),
+      update: (row) => ({ name: row.name }),
+      description: "published offices row",
+    },
+    {
+      table: "stats",
+      select: "id,label",
+      filter: (query) => query.eq("is_published", true).limit(1),
+      update: (row) => ({ label: row.label }),
+      description: "published stats row",
+    },
+    {
+      table: "posts",
+      select: "id,title",
+      filter: (query) => query.eq("is_published", true).limit(1),
+      update: (row) => ({ title: row.title }),
+      description: "published posts row",
+    },
+  ];
+
+  for (const target of realUpdateTargets) {
+    try {
+      let query = client.from(target.table).select(target.select);
+      query = target.filter(query);
+      const { data, error } = await query.maybeSingle();
+
+      if (error) {
+        addResult(
+          `Public UPDATE ${target.table} denied`,
+          false,
+          `TEST PROBLEM, not a security result: could not find a real ${target.description} (${errorCode(error)}).`,
+        );
+        continue;
+      }
+      if (!data) {
+        addResult(
+          `Public UPDATE ${target.table} denied`,
+          false,
+          `TEST PROBLEM, not a security result: no real ${target.description} exists to probe.`,
+        );
+        continue;
+      }
+
+      await runDeniedUpdate(
+        `Public UPDATE ${target.table} denied`,
+        () =>
+          client
+            .from(target.table)
+            .update(target.update(data))
+            .eq("id", data.id)
+            .select("id"),
+        target.description,
+      );
+    } catch (error) {
+      addResult(
+        `Public UPDATE ${target.table} denied`,
+        false,
+        `TEST PROBLEM, not a security result: locating ${target.description} threw (${errorCode(error)}).`,
+      );
+    }
+  }
+
+  try {
+    const { data, error } = await client
+      .from("site_settings")
+      .select("id,address")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      addResult(
+        "Public UPDATE site_settings denied",
+        false,
+        `TEST PROBLEM, not a security result: could not find site_settings id=1 (${errorCode(error)}).`,
+      );
+    } else if (!data) {
+      addResult(
+        "Public UPDATE site_settings denied",
+        false,
+        "TEST PROBLEM, not a security result: site_settings id=1 does not exist.",
+      );
+    } else {
+      await runDeniedUpdate(
+        "Public UPDATE site_settings denied",
+        () =>
+          client
+            .from("site_settings")
+            .update({ address: data.address })
+            .eq("id", data.id)
+            .select("id"),
+        "site_settings id=1",
+      );
+    }
+  } catch (error) {
+    addResult(
+      "Public UPDATE site_settings denied",
+      false,
+      `TEST PROBLEM, not a security result: locating site_settings id=1 threw (${errorCode(error)}).`,
     );
   }
 
