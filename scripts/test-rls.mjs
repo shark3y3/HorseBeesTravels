@@ -37,7 +37,7 @@ function isAccessDenied(error) {
   );
 }
 
-async function runRequest(label, request, expected) {
+async function runRequest(label, request, expected, unexpectedSuccessDetail) {
   try {
     const { data, error } = await request();
 
@@ -46,7 +46,7 @@ async function runRequest(label, request, expected) {
         addResult(
           label,
           false,
-          "Request succeeded; a uniquely generated probe row or object may now exist.",
+          `Request succeeded; ${unexpectedSuccessDetail ?? "a probe row or object may remain."}`,
         );
       } else if (isAccessDenied(error)) {
         addResult(label, true, `Blocked (${errorCode(error)}).`);
@@ -191,14 +191,16 @@ async function runChecks() {
   );
 
   for (const table of ["admins", "services", "offices", "stats", "posts", "site_settings"]) {
+    const targetColumn = table === "admins" ? "user_id" : "id";
+    const targetId = probe.ids[table];
+
     await runRequest(
       `Public INSERT ${table} denied`,
       () => client.from(table).insert(probe.inserts[table]).select(),
       "denied",
+      `remove the probe row at ${table}.${targetColumn}=${targetId} with an authorized admin session.`,
     );
 
-    const targetColumn = table === "admins" ? "user_id" : "id";
-    const targetId = probe.ids[table];
     const update =
       table === "admins"
         ? { created_at: new Date().toISOString() }
@@ -229,6 +231,7 @@ async function runChecks() {
           upsert: false,
         }),
     "denied",
+    `remove site-media/${storageProbePath} with an authorized admin session.`,
   );
 }
 
