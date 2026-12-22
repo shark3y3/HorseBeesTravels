@@ -310,7 +310,7 @@ export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
         .select("slug")
         .eq("is_published", true)
         .order("published_at", { ascending: false }),
-    z.array(z.object({ slug: z.string().trim().min(1) })),
+    z.array(z.object({ slug: z.string().trim().min(1) })).min(1),
     news.map(({ slug }) => ({ slug })),
   );
 }
