@@ -24,6 +24,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      audit_log: {
+        Row: {
+          id: string;
+          created_at: string;
+          actor_id: string;
+          action: string;
+          table_name: string;
+          row_id: string;
+          summary: string;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          actor_id: string;
+          action: string;
+          table_name: string;
+          row_id: string;
+          summary: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
       leads: {
         Row: {
           id: string;
@@ -292,6 +314,10 @@ export type Database = {
       is_admin: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      admin_dashboard_summary: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
     };
     Enums: Record<string, never>;

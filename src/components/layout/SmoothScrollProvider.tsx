@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -22,6 +23,8 @@ type SmoothScrollControls = {
 const SmoothScrollContext = createContext<SmoothScrollControls | null>(null);
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin") ?? false;
   const lenisRef = useRef<Lenis | null>(null);
   const [reducedMotion, setReducedMotion] = useState(
     () =>
@@ -30,6 +33,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    if (isAdmin) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updatePreference = () => setReducedMotion(preference.matches);
 
@@ -37,9 +41,10 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     preference.addEventListener("change", updatePreference);
 
     return () => preference.removeEventListener("change", updatePreference);
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
+    if (isAdmin) return;
     if (reducedMotion) {
       ScrollTrigger.update();
       return;
@@ -60,7 +65,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [reducedMotion]);
+  }, [isAdmin, reducedMotion]);
 
   const setPaused = useCallback((paused: boolean) => {
     const lenis = lenisRef.current;

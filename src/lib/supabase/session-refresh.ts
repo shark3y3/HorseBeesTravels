@@ -39,7 +39,7 @@ export async function refreshSupabaseSession(request: NextRequest) {
 
   const { error } = await supabase.auth.getClaims();
   if (error) {
-    console.error("Supabase session refresh failed:", error.message);
+    console.error(`[auth] Supabase session refresh failed (${error.code ?? "unknown"}).`);
   }
 
   return response;

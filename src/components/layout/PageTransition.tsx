@@ -15,6 +15,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
     if (!window.location.hash) scrollToTop();
   }, [pathname, scrollToTop]);
 
+  if (pathname?.startsWith("/admin")) return children;
+
   return (
     <div className="page-transition" key={pathname}>
       {children}

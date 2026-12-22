@@ -2,14 +2,14 @@
 
 ## Summary
 
-An enquiry-first travel website. The current delivery includes the shared navigation, accessible menu, footer, scroll and route transitions, design tokens, the editorial homepage, and the `/about`, `/services`, `/news`, and `/news/[slug]` pages. Public editorial content is read from Supabase with cached, validated placeholder fallbacks. There are no enquiry forms, payments, public accounts, or admin UI in this phase.
+An enquiry-first travel website with public editorial pages, a server-side enquiry flow, and a Supabase-backed admin panel for leads and site content.
 
-**Current status: Phase 6 done.**
+**Current status: Phase 6B done.**
 
 ## Enquiry-first rules
 
 - The website generates travel enquiries; it does not accept payments.
-- There are no public user accounts. `/admin` is a placeholder route, not an admin application.
+- There is no public sign-up. Admin users are created directly in Supabase and explicitly added to `public.admins`.
 - Future enquiry submissions should be validated and handled server-side. Do not expose private lead data through public APIs or tables.
 - Public reads are limited by RLS to published services, offices, stats, and posts, plus `site_settings`. Public writes are not granted; admin writes require the `is_admin()` policy.
 - Use only the Supabase publishable key in browser code. Never use or expose a secret/service-role key in a browser bundle, `NEXT_PUBLIC_` variable, or committed file.
@@ -56,6 +56,9 @@ src/
     utils.ts                Shared class-name helper
     validators.ts           Shared Zod validators
   proxy.ts                  Next.js 16 session-refresh proxy
+  lib/admin/                Admin authorization, audit, schemas, and action state
+  app/admin/                 Login and protected admin routes
+  components/admin/          Admin shell and forms
 scripts/
   optimize-images.mjs       Resize gitignored source images and encode WebP
   check-images.mjs          Check manifest assets and compare original/WebP sizes
@@ -67,7 +70,7 @@ public/
 assets-original/             Local source images; ignored by Git
 ```
 
-Routes: `/`, `/about`, `/services`, `/news`, `/news/[slug]`, `/plan-your-trip`, `/thank-you`, and `/admin`. The root `not-found.tsx` provides the framework's 404 page.
+Routes include `/`, `/about`, `/services`, `/news`, `/news/[slug]`, `/plan-your-trip`, `/thank-you`, `/admin/login`, and protected `/admin` management pages. The root `not-found.tsx` provides the framework's 404 page.
 The App Router's `src/app/template.tsx` delegates its route transition to `src/components/layout/PageTransition.tsx`.
 
 ## Homepage content
@@ -175,7 +178,7 @@ The homepage's Supabase readers use the publishable key only. When Supabase is u
 - The foundation migration seeds a reserved example phone number and `hello@example.com`; these are not client contact details.
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` is not present until the client supplies it, so the floating action remains hidden until configured.
 - The project lives under OneDrive. File sync can contend with `node_modules`, build output, and Git; move the repository outside OneDrive if installs or builds become unreliable.
-- Migrations `0002_content.sql` and `0003_seed.sql` are intentionally unapplied; this implementation does not change the remote database. The current build exercised the readers' fallback behavior against the pre-content schema.
+- Migrations are applied manually; implementation work does not change the remote database.
 - Homepage copy and all three stat values remain illustrative placeholders pending approved brand language and verified business figures.
 - The available `statsBg` photograph shows an airplane wing above sunset clouds rather than a blue-sky-only image; it is currently darkened for white-text contrast.
 - No hero video asset is present, so the optional video slot is unused.
@@ -199,13 +202,14 @@ The homepage's Supabase readers use the publishable key only. When Supabase is u
 | 4     | Homepage services, global presence, news, footer, and motion QA      | **Done** |
 | 5     | Supabase-backed editorial content and inner pages                    | **Done** |
 | 6     | Plan-your-trip enquiry flow and thank-you experience                 | **Done** |
-| 7     | Server-side lead storage, validation, and operational notifications | Planned  |
-| 8     | Admin/CMS decisions, SEO, and content handoff                       | Planned  |
-| 9     | Responsive/accessibility/performance QA and deployment              | Planned  |
+| 6B    | Secure admin panel, lead management, and content editing             | **Done** |
+| 7     | Staging verification, operational readiness, and deployment          | Planned  |
+| 8     | Post-launch content and conversion improvements                      | Planned  |
+| 9     | Ongoing accessibility, performance, and maintenance                   | Planned  |
 
-### Exact next step: Phase 6
+### Exact next step: Phase 7
 
-Build the enquiry flow at `/plan-your-trip`: define the typed fields and validation, read the selected service from `?service=<slug>`, and implement accessible submission and confirmation states. Keep private enquiry data server-side; decide and review the lead-storage schema and write policy before adding any database writes.
+In a non-production Supabase project, apply any unapplied migrations in order: `0002_content.sql`, `0003_seed.sql`, `0004_leads.sql`, then `0005_admin.sql`. Create separate admin and non-admin test users, run `npm run test:rls` with the optional non-admin credentials configured, and complete the Phase 6B manual checklist below. Do not apply migrations or run write probes against production before those checks pass.
 
 ## Phase 6 lead flow
 
@@ -290,6 +294,54 @@ No strict CSP was added because it could break Cloudflare Turnstile or GSAP. The
 - `npm run test:rls`
 - `npm run build`
 
-### Exact next step: Phase 6B
+## Phase 6B admin panel
 
-Build the authenticated admin lead panel: admin-only lead list/detail, search and status updates, protected server routes/actions, and no public lead exposure.
+### Architecture and security
+
+- Admin routes live under `/admin`. `src/proxy.ts` refreshes Supabase sessions and redirects requests without an auth cookie as a convenience only.
+- Every protected page, Server Action, and route handler independently calls `requireAdmin()`. That helper uses the cookie-backed `@supabase/ssr` client, `auth.getUser()`, and the `is_admin()` RPC; it never authorizes via `getSession()`.
+- Admin reads and writes use the signed-in user's session and RLS. `SUPABASE_SECRET_KEY` remains confined to the enquiry submission code; admin code must not import or use it.
+- `0005_admin.sql` adds admin-only lead DELETE and site-settings UPDATE policies, an append-only admin audit table, and an aggregate-only dashboard RPC. Audit summaries contain field names, not personal values.
+- Admin routes are noindex/nofollow, no-store, and receive no-referrer and frame-ancestor protections. Public navigation, footer, motion transitions, Lenis, and floating WhatsApp chrome are omitted under `/admin`.
+- There is no public sign-up. A non-admin who signs in sees the no-access page and can sign out.
+
+### Apply migrations and create the first admin
+
+1. In the Supabase Dashboard, open **SQL Editor** for the intended project. Ensure the prerequisites `0002_content.sql`, `0003_seed.sql`, and `0004_leads.sql` are applied in order, then apply `supabase/migrations/0005_admin.sql`. Skip migrations already applied. Do not run `supabase db push` for this manual workflow.
+2. In **Authentication → Users**, choose **Add user**, enter the owner's email and a strong password, and create the account. Open the new user and copy its UUID.
+3. In **SQL Editor**, add that exact UUID to the allowlist:
+
+   ```sql
+   insert into public.admins (user_id)
+   values ('PASTE-COPIED-AUTH-USER-UUID-HERE')
+   on conflict (user_id) do nothing;
+   ```
+
+   Verify the returned row has the intended `user_id`. Do not add an account to `public.admins` until its owner is verified.
+
+### Admin account security and recovery
+
+- In the Supabase Dashboard, open **Authentication → Settings → Multi-Factor Authentication** and enable TOTP (authenticator-app) factors. Admins must enroll a factor using an MFA-capable client. This admin panel does not yet provide factor enrollment/challenge screens or enforce the `aal2` assurance claim; enabling TOTP in Supabase alone does not mean MFA is enforced for `/admin`. Do not claim MFA protection until an MFA challenge and server/RLS assurance checks are implemented and verified.
+- To reset an admin password, open **Authentication → Users**, select the user, and use the dashboard's password reset/recovery action. Complete the recovery through the email link; do not share a password in chat or source control.
+
+### Manual verification checklist
+
+- [ ] While logged out, visit `/admin` and every `/admin` section, detail, and export URL; each protected request must require login.
+- [ ] Sign in as a non-admin; confirm the no-access page appears and Sign out works.
+- [ ] Sign in as the admin; verify dashboard aggregates, lead search/filters/pagination, lead detail, status and notes updates, confirmed deletion, and CSV export.
+- [ ] Tamper with submitted section, record IDs, lead IDs, or action fields; verify invalid/unowned IDs cannot mutate records and the action reports an error.
+- [ ] Export a test value beginning with `=`, `+`, `-`, or `@`; verify CSV output prefixes it with a single quote and correctly escapes quotes/newlines.
+- [ ] Create/edit/publish/unpublish/delete a post, service, office, and stat; edit site settings and verify public content updates after each save.
+- [ ] Upload a valid image, replace it, and confirm the prior file is removed. Verify a wrong MIME type and a file larger than 5 MB are rejected.
+- [ ] Use keyboard-only navigation at 375px, 768px, and 1440px; verify visible focus, responsive navigation/forms, table semantics, and sign-out.
+
+The optional non-admin portion of `npm run test:rls` runs only when both `TEST_NONADMIN_EMAIL` and `TEST_NONADMIN_PASSWORD` are present in the process environment. It never prints credential values. Run it only against a non-production project; any unexpected successful write/upload is reported as a failure and may require removing its uniquely named probe.
+
+### Assumptions
+
+- The owner supplies the admin email, password, and MFA device out-of-band.
+- `0004_leads.sql` and `0005_admin.sql` are applied manually and in order; migrations are not run by this application.
+- The admin dashboard is aggregate-only for lead metrics; detailed personal data is available only in the paginated lead management views.
+- Content editing uses plain textareas; rich-text editing, bulk operations, and multi-user roles are out of scope.
+- Image replacement removes the previous storage object after the database save; storage cleanup failures are surfaced for manual follow-up.
+- Phase 7 begins with non-production migration and workflow verification before production deployment.
