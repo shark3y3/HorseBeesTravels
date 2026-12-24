@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { ABOUT_PHOTO_LAYOUT } from "@/lib/data/about-layout";
 import { readMotionNumber, readMotionValue } from "@/lib/motion/tokens";
 import { useGsap } from "@/lib/motion/useGsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
@@ -56,45 +57,17 @@ export function AboutMotion({ children }: { children: ReactNode }) {
   const animateAbout = useCallback(() => {
     const section = sectionRef.current;
     const statement = section?.querySelector<HTMLElement>("[data-about-statement]");
-    if (!section || !statement) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    const frames = Array.from(section.querySelectorAll<HTMLElement>("[data-about-frame]"));
-    const images = Array.from(section.querySelectorAll<HTMLElement>("[data-about-image]"));
-    const fadeDuration = readMotionNumber("--motion-fade-seconds");
-
-    if (reducedMotion) {
-      gsap.fromTo(
-        statement,
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          duration: fadeDuration,
-          scrollTrigger: {
-            trigger: statement,
-            start: `top ${readMotionNumber("--motion-about-reveal-start")}%`,
-            once: true,
-          },
-        },
-      );
-      frames.forEach((frame) => {
-        gsap.fromTo(
-          frame,
-          { autoAlpha: 0 },
-          {
-            autoAlpha: 1,
-            duration: fadeDuration,
-            scrollTrigger: {
-              trigger: frame,
-              start: `top ${readMotionNumber("--motion-about-reveal-start")}%`,
-              once: true,
-            },
-          },
-        );
-      });
+    if (
+      !section ||
+      !statement ||
+      reducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
+    gsap.registerPlugin(ScrollTrigger);
+    const frames = Array.from(section.querySelectorAll<HTMLElement>("[data-about-frame]"));
     const words = Array.from(statement.querySelectorAll<HTMLElement>("[data-split-word]"));
     const lines: HTMLElement[][] = [];
     words.forEach((word) => {
@@ -109,62 +82,103 @@ export function AboutMotion({ children }: { children: ReactNode }) {
     const statementReveal = gsap.timeline({
       scrollTrigger: {
         trigger: statement,
-        start: `top ${readMotionNumber("--motion-about-reveal-start")}%`,
-        end: `top ${readMotionNumber("--motion-about-reveal-end")}%`,
+        start: `top ${readMotionNumber("--motion-about-line-start")}%`,
+        end: `top ${readMotionNumber("--motion-about-line-end")}%`,
         scrub: readMotionNumber("--motion-scroll-smoothing"),
       },
     });
-    const riseDistance = readMotionValue("--motion-hero-rise-distance");
+    const riseDistance = readMotionValue("--motion-about-line-rise");
 
-    lines.forEach((line) => {
+    lines.forEach((line, index) => {
       statementReveal.fromTo(
         line,
         { autoAlpha: 0, y: riseDistance },
         {
           autoAlpha: 1,
           y: 0,
-          duration: readMotionNumber("--motion-about-line-reveal-seconds"),
-          stagger: readMotionNumber("--motion-about-word-stagger-seconds"),
+          duration: 1,
+          ease: "none",
+          stagger: readMotionNumber("--motion-about-word-stagger"),
         },
-        ">",
+        index * readMotionNumber("--motion-about-line-stagger"),
       );
     });
 
+    const compactMotion = window.matchMedia("(max-width: 1100px), (pointer: coarse)").matches;
     frames.forEach((frame) => {
-      gsap.fromTo(
+      const photo = ABOUT_PHOTO_LAYOUT.find(({ name }) => name === frame.dataset.aboutPhoto);
+      if (!photo) return;
+
+      const offset = compactMotion ? photo.compactStartOffset : photo.startOffset;
+      const x =
+        photo.entryDirection === "left"
+          ? `-${offset}`
+          : photo.entryDirection === "right"
+            ? offset
+            : 0;
+      const y = photo.entryDirection === "below" ? offset : 0;
+      const clipStart = photo.clipReveal
+        ? photo.entryDirection === "left"
+          ? "inset(0% 100% 0% 0%)"
+          : photo.entryDirection === "right"
+            ? "inset(0% 0% 0% 100%)"
+            : "inset(100% 0% 0% 0%)"
+        : "inset(0% 0% 0% 0%)";
+      const photoReveal = gsap.timeline({
+        scrollTrigger: {
+          trigger: frame,
+          start: `top ${readMotionNumber("--motion-about-photo-start")}%`,
+          end: `top ${readMotionNumber("--motion-about-photo-end")}%`,
+          scrub: readMotionNumber("--motion-scroll-smoothing"),
+          invalidateOnRefresh: true,
+        },
+      });
+      photoReveal.fromTo(
         frame,
-        { autoAlpha: 0, y: riseDistance },
         {
-          autoAlpha: 1,
+          x,
+          y,
+          scale: photo.startScale,
+          autoAlpha: photo.startOpacity,
+          clipPath: clipStart,
+        },
+        {
+          x: 0,
           y: 0,
-          duration: readMotionNumber("--motion-about-image-reveal-seconds"),
+          scale: photo.endScale,
+          autoAlpha: 1,
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 1,
+          ease: "none",
+        },
+        photo.staggerDelay,
+      );
+
+      const image = frame.querySelector<HTMLElement>("[data-about-image]");
+      if (!image) return;
+
+      gsap.fromTo(
+        image,
+        { yPercent: 0 },
+        {
+          yPercent: () =>
+            window.matchMedia("(max-width: 1100px), (pointer: coarse)").matches
+              ? 0
+              : photo.parallaxPercent,
+          ease: "none",
           scrollTrigger: {
             trigger: frame,
-            start: `top ${readMotionNumber("--motion-about-reveal-start")}%`,
-            once: true,
+            start: "top 45%",
+            end: "bottom top",
+            scrub: readMotionNumber("--motion-scroll-smoothing"),
+            invalidateOnRefresh: true,
           },
         },
       );
     });
-
-    images.forEach((image) => {
-      const speedToken = image.dataset.parallaxToken;
-      if (!speedToken) return;
-
-      gsap.to(image, {
-        y: () => window.innerHeight * readMotionNumber(speedToken),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: readMotionNumber("--motion-scroll-smoothing"),
-        },
-      });
-    });
   }, [reducedMotion]);
 
-  useGsap(animateAbout, sectionRef);
+  useGsap(animateAbout, sectionRef, { runOnMobile: true });
 
   return (
     <div className="about__inner" ref={sectionRef}>

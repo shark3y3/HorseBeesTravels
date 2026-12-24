@@ -39,11 +39,13 @@ export function About() {
             <figure
               className={`about__photo about__photo--${slot}`}
               data-about-frame
+              data-about-photo={name}
               key={name}
               style={{ aspectRatio, width }}
             >
               <SiteImage
                 className="about__photo-image"
+                data-about-image
                 decorative
                 fill
                 loading="lazy"

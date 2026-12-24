@@ -9,7 +9,10 @@ const MOBILE_MOTION_QUERY = "(max-width: 700px)";
 export function useGsap(
   callback: () => void,
   scope?: RefObject<Element | null>,
+  options?: { runOnMobile?: boolean },
 ) {
+  const runOnMobile = options?.runOnMobile ?? false;
+
   useLayoutEffect(() => {
     if (!scope) {
       const context = gsap.context(callback);
@@ -23,7 +26,7 @@ export function useGsap(
     let observer: IntersectionObserver | undefined;
     let revertContext: (() => void) | undefined;
     const observeScope = () => {
-      if (mobileQuery.matches || observer || revertContext) return;
+      if ((mobileQuery.matches && !runOnMobile) || observer || revertContext) return;
       observer = new IntersectionObserver(
         ([entry]) => {
           if (!entry?.isIntersecting) return;
@@ -37,7 +40,7 @@ export function useGsap(
       observer.observe(element);
     };
     const handleMotionChange = () => {
-      if (mobileQuery.matches) {
+      if (mobileQuery.matches && !runOnMobile) {
         observer?.disconnect();
         observer = undefined;
         revertContext?.();
@@ -55,5 +58,5 @@ export function useGsap(
       observer?.disconnect();
       revertContext?.();
     };
-  }, [callback, scope]);
+  }, [callback, runOnMobile, scope]);
 }
