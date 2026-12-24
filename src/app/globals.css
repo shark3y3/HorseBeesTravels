@@ -5,6 +5,7 @@
   --cream: #fcf8ee;
   --indigo: #241b5e;
   --sky: #4fa3d1;
+  --accent-text-cream: #1f6688;
   --white: #ffffff;
   --line: #d9d3c5;
   --line-on-dark: color-mix(in srgb, var(--cream) 30%, transparent);
@@ -22,6 +23,11 @@
   --space-page: clamp(1.25rem, 4vw, 4rem);
   --space-section: clamp(4rem, 10vw, 9rem);
   --image-radius: 1.5rem;
+  --about-statement-size: clamp(2.1rem, 4.5vw, 4.5rem);
+  --about-statement-line-height: 1.1;
+  --about-statement-weight: 300;
+  --about-statement-letter-spacing: -0.02em;
+  --about-statement-max-width: min(52rem, 58vw);
   --duration-fast: 180ms;
   --duration-base: 320ms;
   --duration-slow: 520ms;
@@ -68,6 +74,7 @@
   --color-cream: var(--cream);
   --color-indigo: var(--indigo);
   --color-sky: var(--sky);
+  --color-accent-text-cream: var(--accent-text-cream);
   --color-white: var(--white);
   --color-line: var(--line);
   --color-line-on-dark: var(--line-on-dark);
