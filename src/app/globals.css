@@ -324,7 +324,7 @@
   width: min(100%, 100rem);
   margin-inline: auto;
   grid-template-columns:
-    minmax(0, min(20vw, 19rem)) minmax(0, 1fr) minmax(0, min(20vw, 19rem));
+    minmax(0, min(16vw, 19rem)) minmax(0, 1fr) minmax(0, min(16vw, 19rem));
   grid-template-areas:
     "photo-a copy ."
     ". copy photo-b"

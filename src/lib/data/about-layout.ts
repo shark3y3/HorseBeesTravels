@@ -37,9 +37,9 @@ export const ABOUT_PHOTO_LAYOUT = [
   {
     name: "about2",
     slot: "photo-b",
-    width: "clamp(8rem, 18vw, 19rem)",
+    width: "clamp(8rem, 16vw, 19rem)",
     aspectRatio: 1.45,
-    sizes: "(max-width: 700px) 44vw, (max-width: 1100px) 22vw, 18vw",
+    sizes: "(max-width: 700px) 44vw, (max-width: 1100px) 22vw, 16vw",
     entryDirection: "right",
     startOffset: "14vw",
     compactStartOffset: "7vw",
