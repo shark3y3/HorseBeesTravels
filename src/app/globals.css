@@ -28,6 +28,8 @@
   --about-statement-weight: 300;
   --about-statement-letter-spacing: -0.02em;
   --about-statement-max-width: min(52rem, 58vw);
+  --about-photo-image-inset: 10%;
+  --about-photo-image-height: 120%;
   --duration-fast: 180ms;
   --duration-base: 320ms;
   --duration-slow: 520ms;
@@ -409,8 +411,8 @@
 }
 
 .about__photo-image {
-  top: -10%;
-  height: 120%;
+  top: calc(var(--about-photo-image-inset) * -1);
+  height: var(--about-photo-image-height);
   object-fit: cover;
 }
 

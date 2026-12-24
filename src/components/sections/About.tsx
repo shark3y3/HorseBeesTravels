@@ -46,6 +46,7 @@ export function About() {
                 className="about__photo-image"
                 decorative
                 fill
+                loading="lazy"
                 name={name}
                 sizes={sizes}
               />
