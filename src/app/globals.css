@@ -323,7 +323,8 @@
   display: grid;
   width: min(100%, 100rem);
   margin-inline: auto;
-  grid-template-columns: minmax(0, 20vw) minmax(0, 1fr) minmax(0, 20vw);
+  grid-template-columns:
+    minmax(0, min(20vw, 19rem)) minmax(0, 1fr) minmax(0, min(20vw, 19rem));
   grid-template-areas:
     "photo-a copy ."
     ". copy photo-b"
@@ -390,6 +391,14 @@
   max-width: 100%;
 }
 
+.about__photo-media {
+  position: absolute;
+  top: calc(var(--about-photo-image-inset) * -1);
+  left: 0;
+  width: 100%;
+  height: var(--about-photo-image-height);
+}
+
 .about__photo--photo-a {
   grid-area: photo-a;
   align-self: start;
@@ -410,8 +419,6 @@
 }
 
 .about__photo-image {
-  top: calc(var(--about-photo-image-inset) * -1);
-  height: var(--about-photo-image-height);
   object-fit: cover;
 }
 

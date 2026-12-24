@@ -43,15 +43,17 @@ export function About() {
               key={name}
               style={{ aspectRatio, width }}
             >
-              <SiteImage
-                className="about__photo-image"
-                data-about-image
-                decorative
-                fill
-                loading="lazy"
-                name={name}
-                sizes={sizes}
-              />
+              <div className="about__photo-media">
+                <SiteImage
+                  className="about__photo-image"
+                  data-about-image
+                  decorative
+                  fill
+                  loading="lazy"
+                  name={name}
+                  sizes={sizes}
+                />
+              </div>
             </figure>
           ))}
         </div>
