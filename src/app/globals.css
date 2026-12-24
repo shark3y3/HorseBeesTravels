@@ -313,39 +313,49 @@
   position: relative;
   z-index: 1;
   margin-top: calc(var(--space-12) * -1);
-  padding: calc(var(--space-section) + var(--space-12)) var(--space-page) var(--space-section);
+  padding: clamp(5rem, 12vh, 9rem) var(--space-page);
   background: var(--cream);
   color: var(--indigo);
 }
 
 .about__inner {
-  position: relative;
+  display: grid;
   width: min(100%, 100rem);
-  min-height: clamp(42rem, 110vh, 80rem);
   margin-inline: auto;
+  grid-template-columns: minmax(0, 20vw) minmax(0, 1fr) minmax(0, 20vw);
+  grid-template-areas:
+    "photo-a copy ."
+    ". copy photo-b"
+    "photo-c copy .";
+  column-gap: clamp(var(--space-4), 2vw, var(--space-8));
+}
+
+.about__copy {
+  grid-area: copy;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, var(--about-statement-max-width));
 }
 
 .about__label {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  color: var(--sky);
+  margin: 0 0 var(--space-3);
+  color: var(--accent-text-cream);
   font-size: var(--text-label);
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  text-align: center;
 }
 
 .about__statement {
-  position: relative;
-  z-index: 1;
-  width: min(82%, 70rem);
-  margin: clamp(7rem, 15vh, 13rem) auto var(--space-12);
-  font-size: var(--text-heading-xl);
-  font-weight: 300;
-  letter-spacing: -0.055em;
-  line-height: 1.14;
+  width: 100%;
+  margin: 0;
+  font-size: var(--about-statement-size);
+  font-weight: var(--about-statement-weight);
+  letter-spacing: var(--about-statement-letter-spacing);
+  line-height: var(--about-statement-line-height);
   text-align: center;
+  text-wrap: balance;
 }
 
 .split-text__word {
@@ -353,57 +363,85 @@
 }
 
 .split-text__word--highlight {
-  color: var(--sky);
+  color: var(--accent-text-cream);
 }
 
 .about__caption {
-  position: relative;
-  z-index: 2;
-  max-width: 22rem;
-  margin: 0 0 0 auto;
-  font-size: var(--text-label);
-  line-height: 1.6;
+  max-width: 36ch;
+  margin: var(--space-6) 0 0 auto;
+  color: var(--accent-text-cream);
+  font-size: clamp(1rem, 1.05vw, 1.125rem);
+  line-height: 1.5;
   text-align: right;
 }
 
 .about__gallery {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
+  display: contents;
   pointer-events: none;
 }
 
 .about__photo {
-  position: absolute;
+  position: relative;
   overflow: hidden;
   margin: 0;
   border-radius: var(--image-radius);
-  background: var(--line);
+  background: var(--cream);
+  max-width: 100%;
 }
 
-.about__photo--one {
-  top: 20%;
-  left: 3%;
-  width: clamp(8rem, 15vw, 15rem);
-  aspect-ratio: 1.4;
+.about__photo--photo-a {
+  grid-area: photo-a;
+  align-self: start;
+  justify-self: start;
 }
 
-.about__photo--two {
-  top: 35%;
-  right: 2%;
-  width: clamp(12rem, 23vw, 25rem);
-  aspect-ratio: 1.5;
+.about__photo--photo-b {
+  grid-area: photo-b;
+  align-self: center;
+  justify-self: end;
 }
 
-.about__photo--three {
-  bottom: 0;
-  left: 15%;
-  width: clamp(9rem, 18vw, 17rem);
-  aspect-ratio: 0.72;
+.about__photo--photo-c {
+  grid-area: photo-c;
+  align-self: end;
+  justify-self: start;
+  margin-inline-start: var(--space-6);
 }
 
 .about__photo-image {
+  top: -10%;
+  height: 120%;
   object-fit: cover;
+}
+
+@media (min-width: 701px) and (max-width: 1099px) {
+  .about__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "photo-a photo-b"
+      "copy copy"
+      "photo-c photo-c";
+    row-gap: clamp(var(--space-6), 5vh, var(--space-12));
+  }
+
+  .about__copy {
+    width: min(100%, 52rem);
+  }
+
+  .about__photo--photo-a {
+    justify-self: start;
+    margin-inline-start: clamp(0rem, 4vw, var(--space-8));
+  }
+
+  .about__photo--photo-b {
+    justify-self: end;
+    margin-inline-end: clamp(0rem, 4vw, var(--space-8));
+  }
+
+  .about__photo--photo-c {
+    justify-self: center;
+    margin-inline-start: 0;
+  }
 }
 
 .stats {
@@ -2236,56 +2274,43 @@
 }
 
 @media (max-width: 700px) {
-  :root {
-    --motion-about-parallax-slow: -0.035;
-    --motion-about-parallax-medium: 0.04;
-    --motion-about-parallax-fast: -0.065;
-  }
-
   .about {
-    padding-block: var(--space-section);
+    padding-block: clamp(5rem, 12vh, 7rem);
   }
 
   .about__inner {
-    display: flex;
-    min-height: 0;
-    flex-direction: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "copy copy"
+      "photo-a photo-b"
+      "photo-c photo-c";
+    row-gap: clamp(var(--space-6), 6vh, var(--space-12));
+  }
+
+  .about__copy {
+    width: 100%;
   }
 
   .about__statement {
-    width: 100%;
-    margin-block: var(--space-12);
-    font-size: clamp(2.5rem, 10vw, 4rem);
+    font-size: var(--about-statement-size);
   }
 
-  .about__caption {
-    margin-bottom: var(--space-8);
+  .about__photo--photo-a {
+    align-self: start;
+    justify-self: start;
+    margin-inline-start: clamp(0rem, 3vw, var(--space-4));
   }
 
-  .about__gallery {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+  .about__photo--photo-b {
+    align-self: center;
+    justify-self: end;
+    margin-block-start: var(--space-6);
+    margin-inline-end: clamp(0rem, 3vw, var(--space-4));
   }
 
-  .about__photo {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    border-radius: 1rem;
-  }
-
-  .about__photo--one {
-    aspect-ratio: 1.4;
-  }
-
-  .about__photo--two {
-    aspect-ratio: 0.85;
-  }
-
-  .about__photo--three {
-    display: none;
+  .about__photo--photo-c {
+    justify-self: center;
+    margin-inline-start: 0;
   }
 
   .stats__header {

@@ -2,7 +2,7 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useCallback, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { readMotionNumber, readMotionValue } from "@/lib/motion/tokens";
 import { useGsap } from "@/lib/motion/useGsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
@@ -10,6 +10,48 @@ import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 export function AboutMotion({ children }: { children: ReactNode }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let frameId: number | undefined;
+    const checkForOverlap = () => {
+      frameId = undefined;
+      const copy = section.querySelector<HTMLElement>("[data-about-copy]");
+      if (!copy) return;
+      const copyBounds = copy.getBoundingClientRect();
+
+      section.querySelectorAll<HTMLElement>("[data-about-frame]").forEach((photo) => {
+        const bounds = photo.getBoundingClientRect();
+        const intersects =
+          bounds.left < copyBounds.right &&
+          bounds.right > copyBounds.left &&
+          bounds.top < copyBounds.bottom &&
+          bounds.bottom > copyBounds.top;
+        if (intersects) {
+          console.warn("About layout overlap detected between the statement and a photo.", {
+            copy: copyBounds,
+            photo: bounds,
+          });
+        }
+      });
+    };
+    const scheduleCheck = () => {
+      if (frameId !== undefined) window.cancelAnimationFrame(frameId);
+      frameId = window.requestAnimationFrame(checkForOverlap);
+    };
+
+    scheduleCheck();
+    window.addEventListener("load", scheduleCheck);
+    window.addEventListener("resize", scheduleCheck);
+    return () => {
+      if (frameId !== undefined) window.cancelAnimationFrame(frameId);
+      window.removeEventListener("load", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
+    };
+  }, []);
 
   const animateAbout = useCallback(() => {
     const section = sectionRef.current;
