@@ -1,5 +1,6 @@
 import { writeAdminAudit } from "@/lib/admin/audit";
 import { requireAdmin } from "@/lib/admin/auth";
+import { connection } from "next/server";
 
 const exportLimit = 2000;
 const allowedStatuses = ["new", "contacted", "quoted", "won", "lost", "spam"] as const;
@@ -24,6 +25,7 @@ function escapeCell(value: unknown) {
 }
 
 export async function GET(request: Request) {
+  await connection();
   const params = new URL(request.url).searchParams;
   const search = (params.get("q") ?? "")
     .slice(0, 100)
