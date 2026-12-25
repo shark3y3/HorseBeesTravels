@@ -82,7 +82,7 @@ export default async function LeadDetailPage({
           <section className="admin-card">
             <h2>Quick actions</h2>
             <div className="admin-quick-actions">
-              <a href={`mailto:${encodeURIComponent(lead.email)}`}>Email</a>
+              <a href={`mailto:${lead.email}`}>Email</a>
               {telHref && <a href={telHref}>Call</a>}
               {whatsappHref && <a href={whatsappHref} rel="noreferrer" target="_blank">WhatsApp</a>}
             </div>

@@ -155,7 +155,7 @@ async function LeadListing({
                     {lead.first_name} {lead.last_name}
                   </Link>
                 </td>
-                <td><a href={`mailto:${encodeURIComponent(lead.email)}`}>{lead.email}</a></td>
+                <td><a href={`mailto:${lead.email}`}>{lead.email}</a></td>
                 <td>{lead.services.join(", ")}</td>
                 <td>{lead.destination ?? "—"}</td>
                 <td><time dateTime={lead.created_at}>{new Date(lead.created_at).toLocaleDateString()}</time></td>
