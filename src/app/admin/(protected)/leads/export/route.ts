@@ -24,7 +24,6 @@ function escapeCell(value: unknown) {
 }
 
 export async function GET(request: Request) {
-  const { supabase, user } = await requireAdmin();
   const params = new URL(request.url).searchParams;
   const search = (params.get("q") ?? "")
     .slice(0, 100)
@@ -35,6 +34,7 @@ export async function GET(request: Request) {
   const service = params.get("service");
   const from = validDate(params.get("from"));
   const to = validDate(params.get("to"));
+  const { supabase, user } = await requireAdmin();
 
   let query = supabase
     .from("leads")
