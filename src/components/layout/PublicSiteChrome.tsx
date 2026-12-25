@@ -17,6 +17,9 @@ export function PublicSiteChrome({
 
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <Navbar />
       <main data-menu-background id="main-content">
         {children}
