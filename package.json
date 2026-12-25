@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "postinstall": "node scripts/patch-threeui-modern-dock.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:leads": "node --experimental-strip-types --test tests/leads.test.ts",
@@ -14,6 +15,7 @@
     "optimize:images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
+    "@designcodeio/threeui": "1.2.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.1",
     "d3-geo": "^3.1.2",

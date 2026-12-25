@@ -34,8 +34,59 @@ An enquiry-first travel website with public editorial pages, a server-side enqui
 | Supabase SSR         | 0.12.7                                                  |
 | Prettier             | 3.10.3                                                  |
 | Supabase CLI         | 3.7.0 (invoked through `npx`; not a project dependency) |
+| `@designcodeio/threeui` | 1.2.0 (exact pin; see integrity and review record below) |
 
 The CLI and framework versions were checked against current documentation and package compatibility metadata. TypeScript 6.0.3 is used because `eslint-config-next` 16.5.3 declares TypeScript support below 6.1. ESLint 9.39.5 is retained because the Next.js React and accessibility plugins currently declare peer support through ESLint 9, not ESLint 10. Node.js 24.19.0 was used locally; Next.js requires Node.js 20.9 or newer.
+
+## ThreeUI Command Bar dock
+
+- The desktop-only Command Bar uses `@designcodeio/threeui` exactly at version
+  `1.2.0`. Its package-lock integrity is
+  `sha512-E6F/+IPfLKYatB5W62H3gK1bp9WYvfO6xuWBaBh8oLVR7fbTeeEwgLqqy7ZPMA0zmDpAy03nKYOIswBXsstL2g==`.
+  The package is MIT licensed; the bundled Fragment Mono font is SIL Open Font
+  License 1.1. Full texts are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+- Integration record dated 2026-12-25. The user-supplied source SHA-256 values
+  could not be verified: the referenced upstream revision was unavailable for
+  comparison, and the published bundle's byte metadata reflects JavaScript
+  string lengths rather than extracted UTF-8 byte lengths. The embedded font
+  did match its supplied SHA-256 and 15,176-byte size.
+- The package security review found no external requests, telemetry, dynamic
+  code execution, or storage/cookie access. The production client bundle must
+  continue to contain no Three.js or WebGL shader modules.
+- `npm audit` reported no high or critical findings related to ThreeUI or its
+  Three.js aliases. The Next.js 16.5.3 Turbopack analyzer found zero Three.js
+  modules in the homepage graph. The dock loads as one desktop-only async JS
+  chunk (2,904 bytes gzip) plus its async stylesheet (10,100 bytes gzip); the
+  server-rendered homepage does not reference that JS chunk. Production
+  browser checks measured CLS 0 on mobile and desktop, and the mobile check
+  requested zero dock chunks. The shared homepage JS totals 300,779 bytes gzip
+  versus the saved pre-integration 299,796 bytes, a 983-byte increase for the
+  shared header eligibility/fallback code.
+- The saved pre-integration Lighthouse snapshots (2026-12-22) recorded mobile
+  score 85, CLS 0, LCP 901 ms, and desktop score 98, CLS 0, LCP 911 ms. No
+  separate mobile-LCP run recorded score 61, CLS 0, LCP 2,863 ms. No
+  post-integration Lighthouse score was captured because no Lighthouse CLI is
+  installed and adding tools was not approved; browser CLS checks are not a
+  substitute for Lighthouse.
+- The installed package, Three.js peer, and aliased Three.js directories use
+  about 115.34 MiB in `node_modules` (52.16 MiB package, 18.33 MiB peer, and
+  44.85 MiB across aliases `three128` and `three165`).
+- The original component does not accept the site's brand, navigation items,
+  or action links as props/children. The local postinstall patch in
+  `scripts/patch-threeui-modern-dock.mjs` therefore pins the expected package
+  and source hashes, keeps only the modern DOM/CSS implementation, supplies the
+  site's link/action content, and redirects the embedded font to the
+  same-origin `public/fonts/fragment-mono.woff2` asset. Keep the patch,
+  component subpath import, and stylesheet import together.
+- Never upgrade this package automatically. Any version change requires an
+  explicit dependency/lockfile update, re-verification of source and license
+  integrity, a new security review, a fresh production bundle analysis proving
+  there are no Three.js/shader modules, and rerunning lint, typecheck, build,
+  audit, and performance checks. Keep the dependency exact-pinned.
+- To remove the dock, remove its package dependency and postinstall patch,
+  `ThreeUIDockModule`, the dock integration in `Navbar` and
+  `PublicSiteChrome`, its scoped rules from `globals.css`, the font asset, and
+  the corresponding sections here and in `THIRD_PARTY_NOTICES.md`.
 
 ## Structure
 
