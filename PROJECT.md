@@ -126,21 +126,16 @@ The App Router's `src/app/template.tsx` delegates its route transition to `src/c
 
 ## Homepage content
 
-The homepage order in `src/app/page.tsx` is Hero, About, Stats, Services Intro, Pinned Services, Global Presence, and News. The Footer is rendered by the shared root layout after page content, so it appears on every route. Browser-only animation is kept in client components; content sections remain server components where possible. Stats, service panels, offices/globe countries, news, and footer settings are read through the cached content layer.
+The homepage renders `CoastalExperience` from `src/app/page.tsx`; the shared root layout adds the existing navigation and footer. The client component implements the pixel-icon hero and plane, animated coastal-card sequence, sky/camera reveal, and horizontal manifesto. Its scoped styles and responsive/reduced-motion presentation live in `src/components/sections/CoastalExperience.module.css`. Update the travel-story copy in the component; keep the shared navbar labels, links, and CTA in `src/components/layout/Navbar.tsx` unchanged.
 
-- Replace the temporary brand in `src/lib/constants.ts` (`BRAND_NAME`). The navbar, hero, and About label read it from this constant.
-- Edit the Hero eyebrow, tagline, and supporting copy in `src/components/sections/Hero.tsx`. `HeroMedia` accepts an optional video source; no hero video is currently supplied.
-- Edit the About statement, caption, and `highlights` list in `src/components/sections/About.tsx`. Highlight entries are matched case-insensitively after trailing punctuation is removed.
-- About layout and photo motion are implemented by `src/components/sections/About.tsx`, `src/components/sections/AboutMotion.tsx`, and the `.about*` rules in `src/app/globals.css`. The layout uses named grid areas and puts each frame outside the copy region; the development-only overlap detector checks this safe zone on load and resize. `SplitText` in `src/lib/motion/SplitText.tsx` preserves the full accessible statement and marks individual words as hidden to assistive technology. `SiteImage` and `IMAGE_MANIFEST` provide local images. Before this redesign, the photo gallery was absolutely positioned over the statement and frames moved independently of the copy.
-- Change photo sizing and motion only in `src/lib/data/about-layout.ts` (`ABOUT_PHOTO_LAYOUT`): `width`, `aspectRatio`, and `slot` control the frame; `entryDirection`, `startOffset`, `compactStartOffset`, `startScale`, `endScale`, `startOpacity`, and `clipReveal` control entrance; `parallaxPercent` and `staggerDelay` control the inner image movement and entrance timing. `sizes` is the per-slot responsive Next Image hint. Keep the existing image names to use the manifest entries.
-- About typography and image overscan are CSS custom properties in `src/app/globals.css`: `--about-statement-size` is `clamp(2.1rem, 4.5vw, 4.5rem)`, with line-height `1.1`, weight `300`, letter-spacing `-0.02em`, and a maximum width of `min(52rem, 58vw)` on desktop. `--accent-text-cream` (`#1F6688`) is the text-safe blue on `--cream` (`#FCF8EE`): contrast is 5.97:1 versus 2.64:1 for the decorative `--sky` (`#4FA3D1`). The new token is used for statement highlights, label, and caption.
-- Once migrations `0002_content.sql` and `0003_seed.sql` are applied, edit services, offices, stats, and posts in Supabase; `src/lib/data/` remains the typed fallback used when a read fails. Services use `slug`, `title`, `summary`, `description`, `image_key`, `sort_order`, and `is_published`; `image_key` must match a key in `src/lib/images.ts`. Service slugs populate `/plan-your-trip?service=<slug>`.
-- Office cards use `name`, `city`, `country`, `country_code`, `address`, `email`, `phone`, `sort_order`, and `is_published`. Office `country_code` and `site_settings.highlighted_countries` use ISO 3166-1 numeric country IDs as three-character strings; edit the latter array to highlight destinations on the globe. Keep globe fallback points in `src/lib/data/offices.ts` for countries omitted by the 110m topology; Singapore is the current point fallback.
-- News rows link to `/news/[slug]`; `/news?page=<number>` displays 10 posts per page. Add article text as plain text paragraphs separated by blank lines. Store `cover_path` as an object path inside the `site-media` bucket, not a full URL.
-- `src/lib/data/services.ts`, `offices.ts`, `stats.ts`, and `news.ts` define the fallback content. Edit them when changing the offline/error state; edit Supabase rows for normal content updates.
+The existing `/about`, `/services`, `/news`, and `/plan-your-trip` routes remain available. Services, offices, stats, posts, and footer settings continue to use the cached content readers and typed fallbacks. Once migrations `0002_content.sql` and `0003_seed.sql` are applied, edit those records in Supabase. Services use `slug`, `title`, `summary`, `description`, `image_key`, `sort_order`, and `is_published`; `image_key` must match a key in `src/lib/images.ts`. Service slugs populate `/plan-your-trip?service=<slug>`.
+
+Office cards use `name`, `city`, `country`, `country_code`, `address`, `email`, `phone`, `sort_order`, and `is_published`. Office `country_code` and `site_settings.highlighted_countries` use ISO 3166-1 numeric country IDs as three-character strings. News rows link to `/news/[slug]`; `/news?page=<number>` displays 10 posts per page. Add article text as plain text paragraphs separated by blank lines and store `cover_path` as an object path inside the `site-media` bucket, not a full URL.
+
+- `src/lib/data/services.ts`, `offices.ts`, `stats.ts`, and `news.ts` define fallback content for their data-backed routes; edit them when changing the offline/error state.
 - Footer email, phone numbers, social links, and credit are in `SITE_CONTACT` in `src/lib/constants.ts`.
 - Use `SiteImage` and the names in `src/lib/images.ts` for local photography. Update manifest dimensions and alternative text when replacing an image; keep the existing manifest key if a component still uses it.
-- The fixed navbar theme is declared per section through `NavbarThemeSection` (`light` or `dark`). Motion values are CSS custom properties in `src/app/globals.css`. About keeps its photo slide-in on compact screens with smaller configured offsets and disables parallax at widths up to 1100px and on coarse pointers; other GSAP section animations remain disabled at widths up to 700px. Service panels pin only above 900px when reduced motion is off; at narrower widths they become stacked panels.
+- The fixed navbar foreground is declared by `data-navbar-theme` markers: `"light"` for dark surfaces and `"dark"` for light surfaces. Motion and layout for the homepage story are scoped to its CSS module; the other pages retain their existing section animations.
 
 ## Supabase content
 
@@ -197,7 +192,8 @@ Review the draft, then set `is_published = true` when approved. The public polic
 
 - `src/app/globals.css` is the single source for the CSS custom properties and Tailwind theme mapping.
 - Current placeholder colors: cream `#FCF8EE`, indigo `#241B5E`, decorative sky `#4FA3D1`, text-safe `--accent-text-cream` `#1F6688`, white, and muted divider line. The text-safe blue has 5.97:1 contrast on cream; the decorative sky has 2.64:1 and is not suitable for small cream-background text.
-- Manrope 300–600 is loaded using `next/font`; retain a system sans-serif fallback.
+- Inter is self-hosted as a variable font in `public/fonts/inter-latin-variable.woff2` and loaded with `next/font/local`; retain a system sans-serif fallback.
+- The coastal homepage palette and dimensions are scoped in `CoastalExperience.module.css`; avoid changing the shared page tokens when adjusting that story.
 - Use the defined fluid display/heading/body/label sizes, spacing scale, image/pill radii, and motion duration/easing tokens. Add a named token when a reusable value is missing instead of introducing a one-off design value.
 - Maintain visible keyboard focus, 44px minimum interactive targets, and reduced-motion behavior.
 - Sections on dark backgrounds opt into inverse fixed navigation with `data-navbar-theme="dark"`. Light is the default.
@@ -227,13 +223,13 @@ The homepage's Supabase readers use the publishable key only. When Supabase is u
 ## Assumptions
 
 - “HorseBees” is the current project brand.
-- Manrope is a placeholder geometric sans choice, pending brand review.
+- Inter and the coastal story styling are used to match the supplied travel-site design reference.
 - Contact email, phone numbers, Instagram/LinkedIn destinations, and the seeded address are placeholders. Replace them before launch.
 - The foundation migration seeds a reserved example phone number and `hello@example.com`; these are not client contact details.
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` is not present until the client supplies it, so the floating action remains hidden until configured.
 - The project lives under OneDrive. File sync can contend with `node_modules`, build output, and Git; move the repository outside OneDrive if installs or builds become unreliable.
 - Migrations are applied manually; implementation work does not change the remote database.
-- Homepage copy and all three stat values remain illustrative placeholders pending approved brand language and verified business figures.
+- Homepage travel messaging uses general service descriptions and does not claim unverified business statistics or testimonials.
 - The available `statsBg` photograph shows an airplane wing above sunset clouds rather than a blue-sky-only image; it is currently darkened for white-text contrast.
 - No hero video asset is present, so the optional video slot is unused.
 - The three About images remain in use at all viewport sizes: photo A is top-left, B is mid-right, and C is bottom-left on wide screens; compact layouts put A/B above the text and C below it, while mobile puts the text first, A/B in a staggered row, and C centered afterward.

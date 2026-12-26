@@ -1,0 +1,7 @@
+.ctaDescription {
+  max-width: 42rem;
+  margin: -1rem 0 var(--space-8);
+  color: color-mix(in srgb, var(--cream) 82%, transparent);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}

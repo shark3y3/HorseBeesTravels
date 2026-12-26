@@ -1,0 +1,640 @@
+.page {
+  overflow: clip;
+  background: var(--cream);
+  color: var(--indigo);
+}
+
+.container {
+  width: min(100%, 100rem);
+  margin-inline: auto;
+}
+
+.heroSection {
+  padding: calc(5rem + var(--space-8)) var(--space-page) var(--space-8);
+  background: var(--cream);
+}
+
+.breadcrumb {
+  margin-bottom: var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.breadcrumb li:not(:last-child)::after {
+  content: "/";
+  color: var(--line);
+}
+
+.breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--duration-base) var(--ease-editorial-curve);
+}
+
+.breadcrumb a:hover {
+  color: var(--indigo);
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--indigo);
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(32rem, 67svh, 54rem);
+  overflow: hidden;
+  border-radius: var(--image-radius);
+  background: var(--indigo);
+  color: var(--cream);
+  animation: destination-enter 750ms var(--ease-editorial-curve) both;
+}
+
+.heroImage {
+  z-index: -2;
+  object-fit: cover;
+  animation: destination-image-enter 1.2s var(--ease-editorial-curve) both;
+}
+
+.heroShade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(15 19 42 / 77%) 0%, rgb(15 19 42 / 39%) 58%, rgb(15 19 42 / 7%) 100%),
+    linear-gradient(0deg, rgb(15 19 42 / 28%), transparent 58%);
+}
+
+.heroCopy {
+  position: absolute;
+  inset: auto auto clamp(2rem, 7vw, 6rem) clamp(1.5rem, 7vw, 7rem);
+  width: min(70rem, calc(100% - 3rem));
+  animation: destination-copy-enter 850ms 120ms var(--ease-editorial-curve) both;
+}
+
+.heroEyebrow,
+.eyebrow,
+.enquiryEyebrow {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.heroEyebrow {
+  color: color-mix(in srgb, var(--cream) 82%, transparent);
+}
+
+.heroEyebrow span {
+  padding-inline: var(--space-1);
+}
+
+.hero h1 {
+  max-width: 75rem;
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: clamp(4rem, 12vw, 10.5rem);
+  font-weight: 300;
+  letter-spacing: -0.085em;
+  line-height: 0.88;
+  text-wrap: balance;
+}
+
+.heroIntroduction {
+  max-width: 42rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--cream) 88%, transparent);
+  font-size: clamp(1.05rem, 1.55vw, 1.4rem);
+  line-height: 1.55;
+}
+
+.heroLink,
+.enquiryLink,
+.notFoundLink {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background var(--duration-base) var(--ease-editorial-curve),
+    color var(--duration-base) var(--ease-editorial-curve),
+    transform var(--duration-base) var(--ease-editorial-curve);
+}
+
+.heroLink {
+  margin-top: var(--space-6);
+  color: var(--cream);
+}
+
+.heroLink:hover {
+  transform: translateY(-2px);
+  background: var(--cream);
+  color: var(--indigo);
+}
+
+.photoCredit {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.photoCredit a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.heroSection > .container > .photoCredit {
+  text-align: right;
+}
+
+.content {
+  padding: var(--space-section) var(--space-page);
+  background: var(--cream);
+}
+
+.eyebrow {
+  color: var(--muted);
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 8vw, 9rem);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-section);
+}
+
+.about h2,
+.sectionHeader h2,
+.travelInfo h2 {
+  max-width: 54rem;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-heading-xl);
+  font-weight: 300;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.aboutCopy {
+  max-width: 54rem;
+}
+
+.aboutCopy p,
+.sectionIntro,
+.attractionBody > p:last-child,
+.experience p,
+.itineraryStop p,
+.season p,
+.travelItem p,
+.enquiry > .container > p:not(.enquiryEyebrow),
+.notFound .container > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.7;
+}
+
+.aboutCopy p:first-child {
+  margin-top: 0;
+}
+
+.aboutCopy p:last-child {
+  margin-bottom: 0;
+}
+
+.section {
+  padding-top: var(--space-section);
+}
+
+.sectionHeader {
+  margin-bottom: var(--space-8);
+}
+
+.sectionHeader h2 {
+  max-width: 68rem;
+}
+
+.sectionIntro {
+  max-width: 48rem;
+  margin: var(--space-4) 0 0;
+}
+
+.attractionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+}
+
+.attraction {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--indigo) 12%, transparent);
+  border-radius: var(--image-radius);
+  background: color-mix(in srgb, var(--white) 55%, var(--cream));
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform var(--duration-base) var(--ease-editorial-curve),
+    box-shadow var(--duration-base) var(--ease-editorial-curve);
+}
+
+.attraction:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 1rem 2.75rem color-mix(in srgb, var(--indigo) 18%, transparent);
+}
+
+.attractionFigure {
+  margin: 0;
+}
+
+.attractionImage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.38;
+  background: var(--line);
+}
+
+.attractionImage img {
+  object-fit: cover;
+  transition: transform 800ms var(--ease-editorial-curve);
+}
+
+.attraction:hover .attractionImage img {
+  transform: scale(1.045);
+}
+
+.attractionFigure .photoCredit {
+  padding-inline: var(--space-4);
+}
+
+.attractionBody {
+  padding: var(--space-4) clamp(1.25rem, 2vw, 2rem) var(--space-6);
+}
+
+.attractionLocation {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.attractionBody h3,
+.experience h3,
+.itineraryStop h3,
+.season h3,
+.travelItem h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.attractionBody > p:last-child {
+  margin: var(--space-3) 0 0;
+}
+
+.experienceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.experience {
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+.experience + .experience {
+  border-left: 1px solid var(--line);
+}
+
+.experienceIndex {
+  display: inline-block;
+  margin-bottom: var(--space-8);
+  color: var(--muted);
+  font-size: var(--text-label);
+  letter-spacing: 0.1em;
+}
+
+.experience p,
+.itineraryStop p,
+.season p,
+.travelItem p {
+  margin: var(--space-3) 0 0;
+}
+
+.itinerary {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itineraryStop {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.32fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  border-top: 1px solid var(--line);
+  padding: var(--space-6) 0;
+}
+
+.itineraryStop:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.itineraryDay {
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.itineraryStop > div {
+  max-width: 50rem;
+}
+
+.seasonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.season {
+  border-radius: var(--image-radius);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: color-mix(in srgb, var(--white) 55%, var(--cream));
+}
+
+.weatherNote {
+  max-width: 54rem;
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: 1.6;
+}
+
+.travelInfo {
+  padding-top: var(--space-section);
+}
+
+.travelGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.travelItem {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+}
+
+.travelItem h3 {
+  font-size: clamp(1.25rem, 1.8vw, 1.7rem);
+}
+
+.enquiry {
+  padding: var(--space-section) var(--space-page);
+  background: var(--indigo);
+  color: var(--cream);
+}
+
+.enquiryEyebrow {
+  color: var(--sky);
+}
+
+.enquiry h2 {
+  max-width: 66rem;
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: var(--text-heading-xl);
+  font-weight: 300;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.enquiry > .container > p:not(.enquiryEyebrow) {
+  max-width: 45rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--cream) 76%, transparent);
+}
+
+.enquiryLink {
+  margin-top: var(--space-6);
+  color: var(--cream);
+}
+
+.enquiryLink:hover {
+  transform: translateY(-2px);
+  background: var(--cream);
+  color: var(--indigo);
+}
+
+.notFound {
+  min-height: 70svh;
+  display: flex;
+  align-items: center;
+  padding: calc(5rem + var(--space-section)) var(--space-page);
+  background: var(--cream);
+  color: var(--indigo);
+}
+
+.notFound h1 {
+  max-width: 62rem;
+  margin: var(--space-4) 0 var(--space-4);
+  font-size: var(--text-heading-xl);
+  font-weight: 300;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.notFoundLink {
+  margin-top: var(--space-4);
+  background: var(--indigo);
+  color: var(--cream);
+}
+
+.notFoundLink:hover {
+  transform: translateY(-2px);
+  background: transparent;
+  color: var(--indigo);
+}
+
+.heroLink:focus-visible,
+.enquiryLink:focus-visible,
+.notFoundLink:focus-visible,
+.breadcrumb a:focus-visible,
+.photoCredit a:focus-visible {
+  outline: 2px solid var(--accent-text-cream);
+  outline-offset: 3px;
+}
+
+@keyframes destination-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes destination-image-enter {
+  from {
+    opacity: 0.65;
+    transform: scale(1.035);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes destination-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .about {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .attractionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travelGrid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 600px) {
+  .heroSection {
+    padding-top: calc(5rem + var(--space-6));
+  }
+
+  .hero {
+    min-height: 38rem;
+  }
+
+  .heroShade {
+    background:
+      linear-gradient(0deg, rgb(15 19 42 / 82%) 0%, rgb(15 19 42 / 22%) 82%),
+      linear-gradient(90deg, rgb(15 19 42 / 24%), transparent 100%);
+  }
+
+  .heroCopy {
+    inset: auto var(--space-4) var(--space-6);
+    width: auto;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.75rem, 18vw, 6rem);
+  }
+
+  .heroIntroduction {
+    font-size: 1rem;
+  }
+
+  .heroSection > .container > .photoCredit {
+    text-align: left;
+  }
+
+  .attractionGrid,
+  .experienceGrid,
+  .seasonGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .experience + .experience {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .experience {
+    padding-inline: 0;
+  }
+
+  .experienceIndex {
+    margin-bottom: var(--space-4);
+  }
+
+  .itineraryStop {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .attractionImage {
+    aspect-ratio: 1.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .heroImage,
+  .heroCopy {
+    animation: none;
+  }
+
+  .heroLink,
+  .enquiryLink,
+  .notFoundLink,
+  .breadcrumb a,
+  .attraction,
+  .attractionImage img {
+    transition: none;
+  }
+
+  .heroLink:hover,
+  .enquiryLink:hover,
+  .notFoundLink:hover,
+  .attraction:hover,
+  .attraction:hover .attractionImage img {
+    transform: none;
+  }
+}

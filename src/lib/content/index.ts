@@ -138,20 +138,20 @@ async function readPublicData<T>(
   try {
     const { data, error } = await query();
     if (error) {
-      console.error(`[content] ${label} read failed (${error.code ?? "unknown"}): ${error.message}`);
+      console.warn(`[content] ${label} read failed (${error.code ?? "unknown"}): ${error.message}`);
       return fallback;
     }
 
     const parsed = schema.safeParse(data);
     if (!parsed.success) {
-      console.error(`[content] ${label} response was invalid: ${parsed.error.message}`);
+      console.warn(`[content] ${label} response was invalid: ${parsed.error.message}`);
       return fallback;
     }
 
     return parsed.data;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    console.error(`[content] ${label} read threw; using placeholder data: ${message}`);
+    console.warn(`[content] ${label} read threw; using placeholder data: ${message}`);
     return fallback;
   }
 }

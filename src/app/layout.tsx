@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { ContentSkeleton } from "@/components/ui/ContentSkeleton";
 import { Footer } from "@/components/layout/Footer";
@@ -8,10 +8,11 @@ import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 import { getSiteSettings } from "@/lib/content";
 import "./globals.css";
 
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+const inter = localFont({
+  src: "../../public/fonts/inter-latin-variable.woff2",
+  variable: "--font-inter",
+  display: "swap",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ async function FooterContent() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={manrope.variable}>
+    <html lang="en" className={inter.variable}>
       <body>
         <Suspense fallback={<div aria-hidden="true" />}>
           <SmoothScrollProvider>

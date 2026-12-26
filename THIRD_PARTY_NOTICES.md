@@ -43,6 +43,8 @@ Version 1.1:
   (https://github.com/googlefonts/lexend); Reserved Font Name "RevReading Lexend"
 - Onest: Copyright 2021 The Onest Project Authors
   (https://github.com/googlefonts/onest)
+- Inter: Copyright 2016 The Inter Project Authors
+  (https://github.com/rsms/inter)
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 

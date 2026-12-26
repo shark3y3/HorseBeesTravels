@@ -49,7 +49,19 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: supabaseStorageRemotePattern ? [supabaseStorageRemotePattern] : [],
+    remotePatterns: [
+      ...(supabaseStorageRemotePattern ? [supabaseStorageRemotePattern] : []),
+      {
+        protocol: "https",
+        hostname: "thumb.wikimedia.org",
+        pathname: "/wikipedia/commons/thumb/**",
+      },
+      {
+        protocol: "https",
+        hostname: "upload.wikimedia.org",
+        pathname: "/wikipedia/commons/**",
+      },
+    ],
   },
   turbopack: {
     rules: {

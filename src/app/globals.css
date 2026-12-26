@@ -81,7 +81,7 @@
   --color-line-on-dark: var(--line-on-dark);
   --color-muted: var(--muted);
   --color-danger: var(--danger);
-  --font-sans: var(--font-manrope), Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
   --text-display: clamp(4rem, 12vw, 11rem);
   --text-display--line-height: 0.94;
   --text-hero-brand: clamp(2.5rem, 12vw, 13rem);
@@ -126,7 +126,7 @@
     margin: 0;
     background: var(--cream);
     color: var(--indigo);
-    font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
     font-size: 1rem;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -1007,6 +1007,13 @@
   .desktop-command-dock .atd-modern__ghost,
   .desktop-command-dock .atd-modern__cta {
     text-decoration: none;
+  }
+
+  .desktop-command-dock .atd-modern__ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
   }
 
   .desktop-command-dock .atd-modern__item[aria-current="page"] {

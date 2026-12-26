@@ -1,10 +1,32 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { getDestinationCard } from "@/lib/destination-catalogue";
 import { refreshSupabaseSession } from "@/lib/supabase/session-refresh";
 
 export async function proxy(request: NextRequest) {
-  const response = await refreshSupabaseSession(request);
   const pathname = request.nextUrl.pathname;
+  const destinationPath = pathname.match(/^\/destinations\/([^/]+)\/?$/);
+  const response = await refreshSupabaseSession(request);
+
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    destinationPath &&
+    !getDestinationCard(destinationPath[1])
+  ) {
+    const notFoundResponse = NextResponse.rewrite(
+      new URL("/destination-guide-not-found", request.url),
+      {
+        status: 404,
+      },
+    );
+    response.cookies.getAll().forEach((cookie) => notFoundResponse.cookies.set(cookie));
+    for (const headerName of ["cache-control", "expires", "pragma"]) {
+      const value = response.headers.get(headerName);
+      if (value) notFoundResponse.headers.set(headerName, value);
+    }
+    return notFoundResponse;
+  }
+
   const isProtectedAdminPath =
     (pathname === "/admin" || pathname.startsWith("/admin/")) &&
     pathname !== "/admin/login" &&

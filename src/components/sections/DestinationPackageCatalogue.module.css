@@ -1,0 +1,264 @@
+.catalogue {
+  padding: 0 var(--space-page) var(--space-section);
+  background: var(--cream);
+  color: var(--indigo);
+}
+
+.inner {
+  width: min(100%, 100rem);
+  margin-inline: auto;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.filterButton {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--indigo);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 700;
+  transition:
+    background var(--duration-base) var(--ease-editorial-curve),
+    color var(--duration-base) var(--ease-editorial-curve),
+    border-color var(--duration-base) var(--ease-editorial-curve),
+    transform var(--duration-base) var(--ease-editorial-curve);
+}
+
+.filterButton:hover {
+  transform: translateY(-2px);
+  border-color: var(--indigo);
+}
+
+.filterButton[aria-pressed="true"] {
+  border-color: var(--indigo);
+  background: var(--indigo);
+  color: var(--cream);
+}
+
+.filterButton:focus-visible,
+.enquireLink:focus-visible {
+  outline: 2px solid var(--accent-text-cream);
+  outline-offset: 3px;
+}
+
+.availabilityNote {
+  max-width: 58rem;
+  margin: 0 0 var(--space-12);
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: 1.6;
+}
+
+.results {
+  scroll-margin-top: 8rem;
+}
+
+.category {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-12);
+  scroll-margin-top: 8rem;
+}
+
+.categoryHeader {
+  margin-bottom: var(--space-8);
+}
+
+.categoryEyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.categoryTitle {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-heading-lg);
+  font-weight: 300;
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+
+.categoryDescription {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--indigo) 12%, transparent);
+  border-radius: var(--image-radius);
+  background: color-mix(in srgb, var(--white) 55%, var(--cream));
+  box-shadow: var(--shadow-soft);
+  animation: package-card-in 640ms var(--ease-editorial-curve) both;
+  translate: 0 0;
+  transition:
+    transform var(--duration-base) var(--ease-editorial-curve),
+    box-shadow var(--duration-base) var(--ease-editorial-curve);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 1rem 2.75rem color-mix(in srgb, var(--indigo) 20%, transparent);
+}
+
+.imageFrame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.35;
+  background: var(--line);
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 800ms var(--ease-editorial-curve);
+}
+
+.card:hover .image {
+  transform: scale(1.055);
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.25rem, 2vw, 2rem);
+}
+
+.destinationMeta {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.destinationTitle {
+  margin: 0;
+  font-size: clamp(1.65rem, 2.3vw, 2.4rem);
+  font-weight: 300;
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+
+.destinationDescription {
+  margin: var(--space-3) 0 var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+.enquireLink {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  border: 1px solid var(--indigo);
+  border-radius: 9999px;
+  padding: 0 var(--space-4);
+  background: var(--indigo);
+  color: var(--cream);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background var(--duration-base) var(--ease-editorial-curve),
+    color var(--duration-base) var(--ease-editorial-curve),
+    transform var(--duration-base) var(--ease-editorial-curve);
+}
+
+.enquireLink:hover {
+  transform: translateY(-2px);
+  background: transparent;
+  color: var(--indigo);
+}
+
+@keyframes package-card-in {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .filters {
+    gap: var(--space-2);
+  }
+
+  .filterButton {
+    min-height: 2.75rem;
+    padding-inline: var(--space-3);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .imageFrame {
+    aspect-ratio: 1.45;
+  }
+
+  .cardBody {
+    padding: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterButton,
+  .card,
+  .image,
+  .enquireLink {
+    animation: none;
+    transition: none;
+  }
+
+  .card,
+  .card:hover,
+  .filterButton:hover,
+  .enquireLink:hover {
+    transform: none;
+    translate: none;
+  }
+}

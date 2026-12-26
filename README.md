@@ -1,6 +1,9 @@
 # HorseBees
 
-An enquiry-first travel website built with Next.js. The homepage includes the Hero, About, and Stats sections alongside shared navigation, design tokens, and placeholder routes. Supabase is available for future server-side features but is not required to run the homepage.
+An enquiry-first travel website built with Next.js. The homepage is an animated
+coastal travel story; the shared navigation, service, about, news, enquiry, and
+admin routes remain part of the application. Supabase is optional for local
+homepage development.
 
 ## Requirements
 
@@ -58,7 +61,11 @@ npm run build
 ## Project notes
 
 - The header, menu, footer, and navigation labels are shared across routes.
-- Dark-background sections can opt into a contrasting header by setting `data-navbar-theme="dark"` on the section element; sections without it use the light header style.
+- The homepage story is implemented in
+  `src/components/sections/CoastalExperience.tsx` with scoped styles in
+  `CoastalExperience.module.css`. It uses the self-hosted Inter variable font,
+  reduced-motion fallbacks, and lazy desktop-only video loading.
+- Use `data-navbar-theme="light"` for a light-colored nav over dark surfaces and `"dark"` for a dark-colored nav over light surfaces.
 - The fixed WhatsApp button appears only when `NEXT_PUBLIC_WHATSAPP_NUMBER` contains a valid international number.
 - Contact details and social links are placeholders to replace with client-approved values.
 - See [PROJECT.md](./PROJECT.md) for stack versions, conventions, assumptions, and the phase roadmap.

@@ -1,57 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { NavbarThemeSection } from "@/components/sections/NavbarThemeSection";
-import { ContentSkeleton } from "@/components/ui/ContentSkeleton";
-import { SiteImage } from "@/components/ui/SiteImage";
-import { getServices } from "@/lib/content";
+import { DestinationPackageCatalogue } from "@/components/sections/DestinationPackageCatalogue";
+import styles from "./services-page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Travel services | HorseBees",
-    description: "Explore the travel planning services offered by HorseBees.",
+    title: "Travel packages | HorseBees",
+    description:
+      "Explore destination ideas in India and around the world, then enquire with HorseBees to plan your trip.",
   };
-}
-
-async function ServicesContent() {
-  const services = await getServices();
-
-  return (
-    <div className="services-page__list">
-      {services.map((service, index) => (
-        <NavbarThemeSection
-          aria-labelledby={`service-${service.slug}`}
-          className="services-page__service"
-          key={service.slug}
-          theme="dark"
-        >
-          <div className="services-page__media">
-            <SiteImage
-              className="services-page__image"
-              fill
-              name={service.image}
-              sizes="(max-width: 700px) 100vw, 50vw"
-            />
-          </div>
-          <div className="services-page__copy">
-            <p className="services-page__eyebrow">
-              {String(index + 1).padStart(2, "0")} / {String(services.length).padStart(2, "0")}
-            </p>
-            <h2 id={`service-${service.slug}`}>{service.title}</h2>
-            <p className="services-page__summary">{service.summary}</p>
-            <p className="services-page__description">{service.description}</p>
-            <Link
-              className="editorial-cta__link services-page__link"
-              href={`/plan-your-trip?service=${encodeURIComponent(service.slug)}`}
-            >
-              Plan your trip
-              <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </NavbarThemeSection>
-      ))}
-    </div>
-  );
 }
 
 export default function ServicesPage() {
@@ -63,18 +21,34 @@ export default function ServicesPage() {
         theme="dark"
       >
         <div className="editorial-intro__inner">
-          <p className="editorial-intro__eyebrow">Travel, thoughtfully arranged</p>
+          <p className="editorial-intro__eyebrow">Explore our packages</p>
           <h1 className="editorial-intro__title" id="services-page-heading">
-            The right details make all the difference.
+            Find the journey that feels like yours.
           </h1>
           <p className="editorial-intro__lede">
-            From the first idea to the journey home, we make planning feel personal.
+            Discover thoughtfully curated holidays across India and around the world. Tell us what
+            you have in mind, and we&apos;ll help plan the rest.
           </p>
         </div>
       </NavbarThemeSection>
-      <Suspense fallback={<ContentSkeleton variant="services-page" />}>
-        <ServicesContent />
-      </Suspense>
+      <DestinationPackageCatalogue />
+      <NavbarThemeSection
+        aria-labelledby="packages-cta-heading"
+        className="editorial-cta"
+        theme="light"
+      >
+        <div className="editorial-cta__inner">
+          <p className="editorial-cta__eyebrow">Start planning</p>
+          <h2 id="packages-cta-heading">Your next journey starts with an idea.</h2>
+          <p className={styles.ctaDescription}>
+            Have a destination in mind? Let HorseBees help you turn it into a memorable journey.
+          </p>
+          <Link className="editorial-cta__link" href="/plan-your-trip">
+            Plan Your Trip
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </NavbarThemeSection>
     </>
   );
 }

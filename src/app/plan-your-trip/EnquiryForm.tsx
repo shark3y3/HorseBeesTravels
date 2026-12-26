@@ -14,11 +14,18 @@ import { TurnstileWidget, type TurnstileWidgetHandle } from "./TurnstileWidget";
 type Props = {
   selectedService: string | null;
   destination: string;
+  initialMessage: string;
   sourcePage: string;
   utm: { source: string; medium: string; campaign: string };
 };
 
-export function EnquiryForm({ selectedService, destination, sourcePage, utm }: Props) {
+export function EnquiryForm({
+  selectedService,
+  destination,
+  initialMessage,
+  sourcePage,
+  utm,
+}: Props) {
   const [actionState, formAction, pending] = useActionState(submitEnquiry, initialEnquiryState);
   const state = actionState ?? initialEnquiryState;
   const initialValues = useMemo<EnquiryFormValues>(() => ({
@@ -34,9 +41,9 @@ export function EnquiryForm({ selectedService, destination, sourcePage, utm }: P
     datesFlexible: false,
     travellers: "",
     budgetRange: "",
-    message: "",
+    message: initialMessage,
     consent: false,
-  }), [selectedService, destination]);
+  }), [selectedService, destination, initialMessage]);
   const values = state.status === "error" && state.values ? state.values : initialValues;
   const [groupOverride, setGroupOverride] = useState<boolean | null>(null);
   const groupsSelected = groupOverride ?? values.services.includes("groups");

@@ -21,6 +21,8 @@ async function PlanYourTripContent({
   const params = await searchParams;
   const stringParam = (value: string | string[] | undefined) =>
     typeof value === "string" ? value.slice(0, 160) : "";
+  const initialMessage =
+    typeof params.message === "string" ? params.message.slice(0, 1000) : "";
   const selectedService = (() => {
     const service = stringParam(params.service);
     return ["holidays", "flights", "stays", "groups", "other"].includes(service)
@@ -71,6 +73,7 @@ async function PlanYourTripContent({
         <EnquiryForm
           selectedService={selectedService}
           destination={stringParam(params.destination)}
+          initialMessage={initialMessage}
           sourcePage="/plan-your-trip"
           utm={{
             source: stringParam(params.utm_source),
